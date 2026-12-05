@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>א. יהתד מהנדסים — ניהול פרויקטים ודוחות שטח</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .pulse-mic {
+      animation: pulseMic 1.2s infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        background: #ffffff;
+        padding: 16px;
+        margin: 0;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden pb-20">
+
+  <!-- Toast Container -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center transition-all"></div>
+
+  <!-- Header with Company Logo -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-3 py-2">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <img id="appLogoImg" src="data:image/jpeg;base64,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8eFelr0rzRP+Qrbf9fCfzr0telADqKKKACsDxLoqa/pMumSZAkGCRW/RQB8beIv2RfBXie7F7rUCXEirtVnzkD04NZK/sS/B2ZPs+q6DpN5GZEkIvLRJsmMFUJ8wNkqDgE9Bx0r7foqXBMD4S1D9gr9nPUeJvBnhnjpnTLc9P+AU7Sf2HfgzoSvb6RollZ2sqMk9nYxC3glV+GEkUW1HBHB3A5FfddFKVNNWA+Cbb/gnz+x9ZMWT4Y+EmJ6n+zYf8Kdcf8E+v2RbniD4ceGLds5EkNhFGVOc5BUDn3r70IzxSAAdKzVBLYL9D4Pj/YY+FNkq2+k2kttEpJWOKeZVXPPC78CvWvDnwD0/QL6G8idyImGFPP3a+l6MAdK15EBl6UkiROJFK/PhQfQACtSiiqAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZn/AJCtx/18Sf8AoRrRyv8AtVnN/wAhS5/6+JP/AEI1eoA//9X+6peNUtv+viP/ANCFemL0rzQc6pbf9fEf/oQr0telADqKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKa3SnU1ulAHmsn/IUuP+u7/wDoRq5VE86pc/8AXxJ/6EavUAf/1v7ql/5Clt/18R/+hCvTF6V5qn/IUt/+u6f+hCvSl6UAOooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZnjVLn/r4k/9CNXqoN/yFbj/AK+JP5mr9AH/1/7qxzqlt/18R/8AoQr0telf5ao/16f761uUAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFNbpX+XjRQB/pgv/AMhW4/6+ZP5mr9f5iZ/17/77VJQB/9k=" alt="א. יהתד מהנדסים" class="h-11 sm:h-14 w-auto object-contain rounded" />
+        <button id="btnOpenNewProject" type="button" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl transition min-h-[42px]">
+          + פרויקט חדש
+        </button>
+      </div>
+
+      <!-- Project Selector + Navigation Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <label for="projectSelect" class="text-xs font-semibold text-slate-500 shrink-0">פרויקט:</label>
+          <select id="projectSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+        </div>
+        <nav class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" data-tab="report" class="tab-btn py-2 px-2 rounded-lg bg-white text-teal-800 shadow-sm">הכנת דוח</button>
+          <button type="button" data-tab="tasks" class="tab-btn py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900">משימות (<span id="badgeTasks">0</span>)</button>
+          <button type="button" data-tab="projects" class="tab-btn py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900">פרויקטים</button>
+          <button type="button" data-tab="inbox" class="tab-btn py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900">דחיפות (<span id="badgeUrgent">0</span>)</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 py-4 space-y-4 no-print">
+
+    <!-- TAB 1: REPORT / PROTOCOL BUILDER -->
+    <section id="tab-report" class="tab-panel space-y-4">
+      <!-- Report Header Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <h2 class="text-base font-bold text-slate-800">פרטי דוח / פרוטוקול</h2>
+          <span id="activeProjectProgressChip" class="text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-full"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="reportType" class="block text-xs font-semibold text-slate-600 mb-1">סוג מסמך</label>
+            <select id="reportType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="פרוטוקול ישיבה שבועית">פרוטוקול ישיבה שבועית</option>
+              <option value="דוח פיקוח יומי">דוח פיקוח יומי</option>
+              <option value="סיור ליקויים ומסירה">סיור ליקויים ומסירה</option>
+              <option value="דוח התקדמות חודשי">דוח התקדמות חודשי</option>
+            </select>
+          </div>
+          <div>
+            <label for="reportDate" class="block text-xs font-semibold text-slate-600 mb-1">תאריך</label>
+            <input id="reportDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label for="reportNumber" class="block text-xs font-semibold text-slate-600 mb-1">מספר דוח / ישיבה</label>
+            <input id="reportNumber" type="text" placeholder="למשל: 14" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reportLocation" class="block text-xs font-semibold text-slate-600 mb-1">מיקום / אתר</label>
+            <input id="reportLocation" type="text" placeholder="למשל: אתר הבנייה / משרדי הפרויקט" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="reportProgressUpdate" class="block text-xs font-semibold text-slate-600 mb-1">עדכון אחוז השלמת פרויקט (%)</label>
+            <div class="flex items-center gap-3">
+              <input id="reportProgressUpdate" type="range" min="0" max="100" class="w-full accent-teal-700" />
+              <span id="reportProgressVal" class="text-sm font-bold text-teal-800 w-12 text-left">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendees & Permanent Distribution List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">נוכחים בפגישה ורשימת תפוצה</h2>
+            <p class="text-xs text-slate-500">סמן מי נכח היום ומי קבוע בכל דוח של הפרויקט</p>
+          </div>
+          <button id="btnToggleAddPerson" type="button" class="text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 px-3 py-2 rounded-xl min-h-[38px]">
+            + הוסף משתתף
+          </button>
+        </div>
+
+        <div id="addPersonForm" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="newPersonName" type="text" placeholder="שם מלא" class="border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white" />
+          <input id="newPersonRole" type="text" placeholder="תפקיד / חברה" class="border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white" />
+          <input id="newPersonEmail" type="email" placeholder="אימייל (לשליחה ב-Outlook)" class="border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white" />
+          <div class="flex gap-2">
+            <button id="btnSavePerson" type="button" class="flex-1 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">שמור</button>
+            <button id="btnCancelPerson" type="button" class="bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">ביטול</button>
+          </div>
+        </div>
+
+        <div id="participantsList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Report Sections (with Voice Dictation & Camera Photo Upload) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">סעיפי הדוח (תמלול קולי וצילום)</h2>
+            <p class="text-xs text-slate-500">לחץ על המיקרופון כדי לדבר בעברית ישירות לתוך הסעיף, או צרף תמונה מהמצלמה</p>
+          </div>
+          <button id="btnAddSection" type="button" class="bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-xl min-h-[38px]">
+            + הוסף סעיף
+          </button>
+        </div>
+
+        <div id="sectionsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Action Bar: Save Protocol + Preview Before Send -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-2.5">
+        <button id="btnPreviewReport" type="button" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm py-3 px-4 rounded-xl transition min-h-[48px]">
+          תצוגה מקדימה לפני שליחה והפקה
+        </button>
+        <button id="btnSaveProtocol" type="button" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm py-3 px-4 rounded-xl transition min-h-[48px]">
+          שמור פרוטוקול והעבר משימות לפרויקט
+        </button>
+      </div>
+
+      <!-- Saved Protocols History for Active Project -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">פרוטוקולים שמורים בפרויקט זה</h3>
+        <div id="savedProtocolsList" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OPEN TASKS PER PROJECT -->
+    <section id="tab-tasks" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">משימות הפרויקט: <span id="tasksProjectTitle" class="text-teal-800"></span></h2>
+            <p class="text-xs text-slate-500">בחר אחראי לטיפול ותאריך יעד לכל משימה, או עבור ישירות להכנת דוח/פרוטוקול</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnGoToReportFromTasks" type="button" class="text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white px-3 py-2 rounded-xl">
+              כתיבת דוח / פרוטוקול (PDF / Word / Excel)
+            </button>
+            <button id="btnClearCompletedTasks" type="button" class="text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl">
+              מחק משימות שבוצעו
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="sm:col-span-2 flex gap-1.5">
+            <input id="newTaskTitle" type="text" placeholder="תיאור משימה חדשה..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white min-w-0" />
+            <button id="btnMicNewTask" type="button" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold px-2.5 py-2 rounded-lg shrink-0" title="הקלט משימה בקול">🎤</button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <select id="newTaskOwnerSelect" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+            <input id="newTaskOwnerCustom" type="text" placeholder="הקלד שם אחראי..." class="hidden border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1"><span class="text-[11px] text-slate-500 shrink-0">תאריך ביצוע:</span><input id="newTaskDueDate" type="date" title="תאריך ביצוע" class="text-sm bg-transparent w-full min-w-0" /></div>
+          <button id="btnAddManualTask" type="button" class="sm:col-span-2 bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-lg min-h-[40px]">+ הוסף משימה</button>
+        </div>
+        <datalist id="ownersDatalist"></datalist>
+
+        <div id="tasksList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALL PROJECTS OVERVIEW -->
+    <section id="tab-projects" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">רשימת פרויקטים פעילה</h2>
+            <p class="text-xs text-slate-500">לחץ על פרויקט כדי להיכנס לכלל המשימות שלו ולכתוב דוח / פרוטוקול</p>
+          </div>
+          <button id="btnNewProjectFromTab" type="button" class="bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-xl">+ פרויקט חדש</button>
+        </div>
+        <div id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-700">ארכיון פרויקטים שהסתיימו (<span id="archivedCount">0</span>)</h3>
+        </div>
+        <div id="archivedProjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WORK EMAILS & URGENCY TRIAGE -->
+    <section id="tab-inbox" class="tab-panel hidden space-y-4">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900">
+        <strong>הערה טכנית:</strong> כיוון שזוהי אפליקציה מקומית בדפדפן ללא שרת חיצוני, אין לה גישה אוטומטית חיה לשרת Outlook או Gmail. כאן תוכל להדביק או להזין עדכוני מיילים מהעבודה — והמערכת תסווג אוטומטית מה דחוף ומה פחות, ותאפשר להפוך כל מייל למשימה בפרויקט.
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-slate-800">קליטת מייל / הודעת עבודה וסיווג דחיפות</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="emailSender" type="text" placeholder="שולח (למשל: קבלן ראשי / יועץ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="emailSubject" type="text" placeholder="נושא המייל" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="emailUrgency" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="auto">זיהוי דחיפות אוטומטי לפי תוכן</option>
+            <option value="urgent">דחוף מאוד</option>
+            <option value="medium">דחיפות בינונית</option>
+            <option value="low">לא דחוף / לידיעה</option>
+          </select>
+        </div>
+        <textarea id="emailBody" rows="2" placeholder="הדבק כאן את תוכן המייל או ההודעה..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnAddEmailTriage" type="button" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">סווג והוסף למעקב</button>
+          <select id="emailFilter" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+            <option value="all">הצג הכל</option>
+            <option value="urgent">דחוף בלבד</option>
+            <option value="medium">בינוני בלבד</option>
+            <option value="low">רגיל בלבד</option>
+          </select>
+        </div>
+        <div id="emailTriageList" class="space-y-2 pt-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: NEW PROJECT -->
+  <div id="newProjectModal" class="fixed inset-0 bg-slate-900/60 z-40 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-base font-bold text-slate-800">פתיחת פרויקט חדש</h3>
+        <button id="btnCloseProjectModal" type="button" class="text-slate-500 hover:text-slate-800 font-bold text-lg px-2">✕</button>
+      </div>
+      <div>
+        <label for="npName" class="block text-xs font-semibold text-slate-600 mb-1">שם הפרויקט</label>
+        <input id="npName" type="text" placeholder="למשל: אצטדיון ירוחם — שלב ב'" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="npClient" class="block text-xs font-semibold text-slate-600 mb-1">מזמין / רשות / לקוח</label>
+        <input id="npClient" type="text" placeholder="למשל: מועצה מקומית ירוחם" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="npProgress" class="block text-xs font-semibold text-slate-600 mb-1">אחוז השלמה התחלתי (%)</label>
+        <input id="npProgress" type="number" min="0" max="100" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="btnCreateProject" type="button" class="flex-1 bg-teal-700 text-white font-bold text-sm py-2.5 rounded-xl">צור פרויקט</button>
+        <button id="btnCancelProjectModal" type="button" class="bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-xl">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORT PREVIEW BEFORE SEND + EXPORT (PDF / WORD / EXCEL / OUTLOOK / WHATSAPP) -->
+  <div id="previewModal" class="fixed inset-0 bg-slate-900/75 z-50 hidden overflow-y-auto p-2 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
+      <!-- Top Bar with Prominent EXIT Button -->
+      <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
+        <span class="font-bold text-sm">תצוגה מקדימה של הדוח לפני שליחה</span>
+        <button id="btnExitPreviewTop" type="button" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl min-h-[40px]">
+          ✕ יציאה מהדוח
+        </button>
+      </div>
+
+      <!-- Export & Share Toolbar -->
+      <div class="bg-slate-100 border-b border-slate-200 p-3 flex flex-wrap gap-2 no-print">
+        <button id="btnExportPDF" type="button" class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold px-3 py-2.5 rounded-xl min-h-[40px]">
+          הפק PDF / הדפס
+        </button>
+        <button id="btnExportWord" type="button" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2.5 rounded-xl min-h-[40px]">
+          הורד Word (.doc)
+        </button>
+        <button id="btnExportExcel" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2.5 rounded-xl min-h-[40px]">
+          הורד Excel (.xls)
+        </button>
+        <button id="btnSendOutlook" type="button" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2.5 rounded-xl min-h-[40px]">
+          שלח במייל / Outlook
+        </button>
+        <button id="btnSendWhatsApp" type="button" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2.5 rounded-xl min-h-[40px]">
+          שלח ב-WhatsApp
+        </button>
+      </div>
+
+      <!-- Printable / Preview Document Body -->
+      <div id="printArea" class="p-5 sm:p-8 space-y-5 bg-white text-slate-900">
+        <div class="border-b-2 border-slate-800 pb-3">
+          <img id="previewLogoImg" src="data:image/jpeg;base64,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8eFelr0rzRP+Qrbf9fCfzr0telADqKKKACsDxLoqa/pMumSZAkGCRW/RQB8beIv2RfBXie7F7rUCXEirtVnzkD04NZK/sS/B2ZPs+q6DpN5GZEkIvLRJsmMFUJ8wNkqDgE9Bx0r7foqXBMD4S1D9gr9nPUeJvBnhnjpnTLc9P+AU7Sf2HfgzoSvb6RollZ2sqMk9nYxC3glV+GEkUW1HBHB3A5FfddFKVNNWA+Cbb/gnz+x9ZMWT4Y+EmJ6n+zYf8Kdcf8E+v2RbniD4ceGLds5EkNhFGVOc5BUDn3r70IzxSAAdKzVBLYL9D4Pj/YY+FNkq2+k2kttEpJWOKeZVXPPC78CvWvDnwD0/QL6G8idyImGFPP3a+l6MAdK15EBl6UkiROJFK/PhQfQACtSiiqAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZn/AJCtx/18Sf8AoRrRyv8AtVnN/wAhS5/6+JP/AEI1eoA//9X+6peNUtv+viP/ANCFemL0rzQc6pbf9fEf/oQr0telADqKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKa3SnU1ulAHmsn/IUuP+u7/wDoRq5VE86pc/8AXxJ/6EavUAf/1v7ql/5Clt/18R/+hCvTF6V5qn/IUt/+u6f+hCvSl6UAOooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZnjVLn/r4k/9CNXqoN/yFbj/AK+JP5mr9AH/1/7qxzqlt/18R/8AoQr0telf5ao/16f761uUAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFNbpX+XjRQB/pgv/AMhW4/6+ZP5mr9f5iZ/17/77VJQB/9k=" alt="א. יהתד מהנדסים" class="w-full max-h-24 object-contain" />
+        </div>
+        <div id="previewContent" class="space-y-4"></div>
+      </div>
+
+      <!-- Bottom Exit Bar -->
+      <div class="bg-slate-50 border-t border-slate-200 p-3 flex justify-end no-print">
+        <button id="btnExitPreviewBottom" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl min-h-[44px]">
+          יציאה מהדוח וחזרה לעריכה
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "yated_eng_app_v1";
+    const LOGO_PATH = "data:image/jpeg;base64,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8eFelr0rzRP+Qrbf9fCfzr0telADqKKKACsDxLoqa/pMumSZAkGCRW/RQB8beIv2RfBXie7F7rUCXEirtVnzkD04NZK/sS/B2ZPs+q6DpN5GZEkIvLRJsmMFUJ8wNkqDgE9Bx0r7foqXBMD4S1D9gr9nPUeJvBnhnjpnTLc9P+AU7Sf2HfgzoSvb6RollZ2sqMk9nYxC3glV+GEkUW1HBHB3A5FfddFKVNNWA+Cbb/gnz+x9ZMWT4Y+EmJ6n+zYf8Kdcf8E+v2RbniD4ceGLds5EkNhFGVOc5BUDn3r70IzxSAAdKzVBLYL9D4Pj/YY+FNkq2+k2kttEpJWOKeZVXPPC78CvWvDnwD0/QL6G8idyImGFPP3a+l6MAdK15EBl6UkiROJFK/PhQfQACtSiiqAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZn/AJCtx/18Sf8AoRrRyv8AtVnN/wAhS5/6+JP/AEI1eoA//9X+6peNUtv+viP/ANCFemL0rzQc6pbf9fEf/oQr0telADqKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKa3SnU1ulAHmsn/IUuP+u7/wDoRq5VE86pc/8AXxJ/6EavUAf/1v7ql/5Clt/18R/+hCvTF6V5qn/IUt/+u6f+hCvSl6UAOooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAprdKdTW6UAeZnjVLn/r4k/9CNXqoN/yFbj/AK+JP5mr9AH/1/7qxzqlt/18R/8AoQr0telf5ao/16f761uUAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFFf5d9FAH+ohRX+XfRQB/qIUV/l30UAf6iFNbpX+XjRQB/pgv/AMhW4/6+ZP5mr9f5iZ/17/77VJQB/9k=";
+
+    const defaultState = {
+      activeProjectId: "p1",
+      activeTab: "report",
+      projects: [
+        {
+          id: "p1",
+          name: "אצטדיון ירוחם — מסירה והשלמות",
+          client: "מועצה מקומית ירוחם",
+          progress: 88,
+          archived: false,
+          participants: [
+            { id: "u1", name: "יונה איזיקוביץ", role: "מפקח פרויקט — א. יהתד מהנדסים", email: "", present: true, permanent: true },
+            { id: "u2", name: "קבלן ראשי", role: "מנהל עבודה באתר", email: "", present: true, permanent: true }
+          ],
+          protocols: [],
+          tasks: [
+            { id: "t1", title: "בדיקת תאורת חירום וגמר חשמל במבנה מרכזי", owner: "קבלן חשמל", done: false, date: "2026-12-03", dueDate: "2026-12-10" },
+            { id: "t2", title: "תיאום מסירת מערכות מול הרשות", owner: "יונה איזיקוביץ", done: false, date: "2026-12-03", dueDate: "2026-12-08" }
+          ]
+        },
+        {
+          id: "p2",
+          name: "פרויקט המכתש וחלמונית",
+          client: "א. יהתד מהנדסים",
+          progress: 64,
+          archived: false,
+          participants: [
+            { id: "u3", name: "יונה איזיקוביץ", role: "מנהל פיקוח", email: "", present: true, permanent: true }
+          ],
+          protocols: [],
+          tasks: [
+            { id: "t3", title: "הכנת סיכום ישיבה שבועית ומעקב לוחות זמנים", owner: "יונה איזיקוביץ", done: false, date: "2026-12-03", dueDate: "2026-12-07" }
+          ]
+        }
+      ],
+      draft: {
+        reportType: "פרוטוקול ישיבה שבועית",
+        reportDate: new Date().toISOString().slice(0, 10),
+        reportNumber: "1",
+        reportLocation: "אתר הפרויקט",
+        sections: [
+          { id: "s1", title: "סטטוס ביצוע והתקדמות כללית", text: "", photos: [], isTask: true, taskOwner: "פיקוח", taskDueDate: "" },
+          { id: "s2", title: "ליקויים, בטיחות והשלמות נדרשות", text: "", photos: [], isTask: true, taskOwner: "קבלן ראשי", taskDueDate: "" }
+        ]
+      },
+      emails: [
+        { id: "e1", sender: "קבלן ראשי", subject: "דחוף: עיכוב באספקת אביזרי חשמל", body: "נדרש אישור מיידי לחלופה כדי למנוע עצירת עבודה.", urgency: "urgent", date: "2026-12-03" },
+        { id: "e2", sender: "מתכנן אינסטלציה", subject: "תכניות מעודכנות לחדר מכונות", body: "מצורפת מהדורה לעיון לקראת הישיבה השבועית.", urgency: "medium", date: "2026-12-03" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    let state = loadState();
+    let activeRecognition = null;
+    let recordingSectionId = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getAllOwnerChoices() {
+      const proj = getActiveProject();
+      const baseRoles = ["פיקוח", "קבלן ראשי", "קבלן שלד", "קבלן חשמל", "קבלן אינסטלציה", "קבלן מיזוג", "קבלן גמר", "יועץ בטיחות", "מתכנן / יועץ", "מזמין / רשות"];
+      return Array.from(new Set([...baseRoles, ...proj.participants.map(p => p.name)]));
+    }
+
+    function buildOwnerSelectOptions(currentVal) {
+      const choices = getAllOwnerChoices();
+      const val = currentVal || "";
+      const hasCustom = val && !choices.includes(val);
+      let html = `<option value="">בחר אחראי לביצוע...</option>`;
+      html += choices.map(c => `<option value="${escapeHtml(c)}" ${c === val ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+      if (hasCustom) {
+        html += `<option value="${escapeHtml(val)}" selected>${escapeHtml(val)}</option>`;
+      }
+      html += `<option value="__custom__">אחר (הקלד שם)...</option>`;
+      return html;
+    }
+
+    function getActiveProjectsList() {
+      return state.projects.filter(p => !p.archived);
+    }
+
+    function getActiveProject() {
+      const activeList = getActiveProjectsList();
+      const found = state.projects.find(p => p.id === state.activeProjectId && !p.archived);
+      if (found) return found;
+      if (activeList.length) {
+        state.activeProjectId = activeList[0].id;
+        return activeList[0];
+      }
+      return state.projects[0];
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center transition-all " +
+        (type === "error" ? "bg-rose-600" : type === "success" ? "bg-emerald-700" : "bg-slate-800");
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderProjectSelector() {
+      const sel = document.getElementById("projectSelect");
+      const activeList = getActiveProjectsList();
+      const listToShow = activeList.length ? activeList : state.projects;
+      const proj = getActiveProject();
+      sel.innerHTML = listToShow.map(p =>
+        `<option value="${p.id}" ${p.id === proj.id ? "selected" : ""}>${escapeHtml(p.name)} (${p.progress}%)</option>`
+      ).join("");
+      document.getElementById("activeProjectProgressChip").textContent = `השלמה: ${proj.progress}%`;
+      document.getElementById("reportProgressUpdate").value = proj.progress;
+      document.getElementById("reportProgressVal").textContent = proj.progress + "%";
+      const dl = document.getElementById("ownersDatalist");
+      if (dl) {
+        const baseRoles = ["פיקוח", "קבלן ראשי", "קבלן חשמל", "קבלן אינסטלציה", "מתכנן / יועץ", "מזמין / רשות"];
+        const allNames = Array.from(new Set([...baseRoles, ...proj.participants.map(p => p.name)]));
+        dl.innerHTML = allNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+      }
+      const newTaskOwnerSel = document.getElementById("newTaskOwnerSelect");
+      if (newTaskOwnerSel) {
+        newTaskOwnerSel.innerHTML = buildOwnerSelectOptions(newTaskOwnerSel.value || "פיקוח");
+      }
+      const titleEl = document.getElementById("tasksProjectTitle");
+      if (titleEl) titleEl.textContent = proj.name;
+    }
+
+    function renderBadges() {
+      const proj = getActiveProject();
+      const openTasks = proj.tasks.filter(t => !t.done).length;
+      const urgentCount = state.emails.filter(e => e.urgency === "urgent").length;
+      document.getElementById("badgeTasks").textContent = openTasks;
+      document.getElementById("badgeUrgent").textContent = urgentCount;
+    }
+
+    function renderParticipants() {
+      const proj = getActiveProject();
+      const list = document.getElementById("participantsList");
+      if (!proj.participants.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-2">אין משתתפים מוגדרים לפרויקט זה.</p>`;
+        return;
+      }
+      list.innerHTML = proj.participants.map(person => `
+        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-slate-800">${escapeHtml(person.name)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(person.role)}</div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <input type="email" data-action="edit-person-email" data-id="${person.id}" value="${escapeHtml(person.email || "")}" placeholder="הוסף / שנה מייל..." class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 w-52 max-w-full" />
+              ${person.email ? `<button type="button" data-action="clear-person-email" data-id="${person.id}" class="text-[11px] text-rose-600 font-semibold px-1.5 py-1">מחק מייל</button>` : ""}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+              <input type="checkbox" data-action="toggle-present" data-id="${person.id}" ${person.present ? "checked" : ""} class="accent-teal-700 w-4 h-4" />
+              <span>נוכח</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-200 text-teal-900">
+              <input type="checkbox" data-action="toggle-perm" data-id="${person.id}" ${person.permanent ? "checked" : ""} class="accent-teal-700 w-4 h-4" />
+              <span>קבוע בדוח</span>
+            </label>
+            <button type="button" data-action="del-person" data-id="${person.id}" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1">מחק</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSections() {
+      const container = document.getElementById("sectionsContainer");
+      if (!state.draft.sections.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">אין סעיפים בדוח. לחץ על "+ הוסף סעיף" כדי להוסיף סעיף חדש.</p>`;
+        return;
+      }
+      container.innerHTML = state.draft.sections.map((sec, idx) => {
+        const isRec = recordingSectionId === sec.id;
+        return `
+        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-3 shadow-sm" data-sec-id="${sec.id}">
+          <!-- Row 1: Number + Title + Delete -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold bg-slate-900 text-white w-7 h-7 flex items-center justify-center rounded-lg shrink-0">${idx + 1}</span>
+            <input type="text" data-action="sec-title" data-id="${sec.id}" value="${escapeHtml(sec.title)}" placeholder="כותרת הסעיף" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white" />
+            <button type="button" data-action="del-sec" data-id="${sec.id}" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl shrink-0 min-h-[38px]">מחק שורה</button>
+          </div>
+
+          <!-- Row 2: Content -->
+          <textarea rows="3" data-action="sec-text" data-id="${sec.id}" placeholder="פרט כאן או לחץ על המיקרופון לתמלול קולי..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">${escapeHtml(sec.text)}</textarea>
+          <div id="micHint-${sec.id}" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            הדפדפן בחלון זה חוסם הקלטה אוטומטית — להכתבה מיידית בעברית לחץ בתוך תיבת הטקסט והקש על 🎤 במקלדת האייפון למטה.
+          </div>
+
+          <!-- Row 3: Responsibility & Due Date (ALWAYS visible) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600 shrink-0">לביצוע של:</span>
+              <select data-action="sec-owner-select" data-id="${sec.id}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-slate-50 font-semibold">${buildOwnerSelectOptions(sec.taskOwner || "פיקוח")}</select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600 shrink-0">תאריך ביצוע:</span>
+              <input type="date" data-action="sec-duedate" data-id="${sec.id}" value="${escapeHtml(sec.taskDueDate || "")}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-slate-50" />
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 px-1">
+              <input type="checkbox" data-action="sec-istask" data-id="${sec.id}" ${sec.isTask ? "checked" : ""} class="accent-teal-700 w-4 h-4" />
+              <span>הוסף למעקב משימות הפרויקט</span>
+            </label>
+          </div>
+
+          <!-- Row 4: Voice & Camera -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-action="mic-sec" data-id="${sec.id}" class="${isRec ? "bg-rose-600 text-white pulse-mic" : "bg-white text-slate-800 border border-slate-300 hover:bg-slate-100"} text-xs font-bold px-3.5 py-2 rounded-xl min-h-[40px]">
+              ${isRec ? "⏹ עצור הקלטה" : "🎤 הקלט ותמלל"}
+            </button>
+            <label class="bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer min-h-[40px] flex items-center">
+              📷 צלם / צרף תמונה
+              <input type="file" accept="image/*" capture="environment" multiple data-action="photo-sec" data-id="${sec.id}" class="hidden" />
+            </label>
+          </div>
+
+          ${sec.photos && sec.photos.length ? `
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${sec.photos.map((ph, pIdx) => `
+                <div class="relative group">
+                  <img src="${ph}" alt="תמונה מהשטח" class="h-20 w-20 object-cover rounded-lg border border-slate-300" />
+                  <button type="button" data-action="del-photo" data-id="${sec.id}" data-pidx="${pIdx}" class="absolute -top-1.5 -left-1.5 bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-bold">✕</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    function renderSavedProtocols() {
+      const proj = getActiveProject();
+      const box = document.getElementById("savedProtocolsList");
+      if (!proj.protocols.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400">עדיין לא נשמרו פרוטוקולים לפרויקט זה.</p>`;
+        return;
+      }
+      box.innerHTML = proj.protocols.slice().reverse().map(pr => `
+        <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(pr.reportType)} מס' ${escapeHtml(pr.reportNumber)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(pr.reportDate)} · ${escapeHtml(pr.reportLocation)} · השלמה: ${pr.progress}%</div>
+          </div>
+          <button type="button" data-action="load-protocol" data-id="${pr.id}" class="bg-white border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-100">פתח לתצוגה</button>
+        </div>
+      `).join("");
+    }
+
+    function renderTasks() {
+      const proj = getActiveProject();
+      const list = document.getElementById("tasksList");
+      if (!proj.tasks.length) {
+        list.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">אין משימות פתוחות בפרויקט זה.</p>`;
+        return;
+      }
+      list.innerHTML = proj.tasks.map(t => `
+        <div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${t.done ? "bg-slate-50 opacity-75" : "bg-white"}">
+          <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
+            <input type="checkbox" data-action="toggle-task" data-id="${t.id}" ${t.done ? "checked" : ""} class="accent-teal-700 w-5 h-5 mt-0.5" />
+            <div>
+              <div class="text-sm font-bold ${t.done ? "line-through text-slate-400" : "text-slate-800"}">${escapeHtml(t.title)}</div>
+              <div class="text-[11px] text-slate-400">נוצר: ${escapeHtml(t.date || "-")}</div>
+            </div>
+          </label>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1">
+              <span class="text-slate-500">אחראי:</span>
+              <select data-action="task-owner-select" data-id="${t.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">${buildOwnerSelectOptions(t.owner || "")}</select>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-500">תאריך ביצוע:</span>
+              <input type="date" data-action="task-duedate-edit" data-id="${t.id}" value="${escapeHtml(t.dueDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
+            </div>
+            <button type="button" data-action="delete-task" data-id="${t.id}" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg">מחק</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderProjectsGrid() {
+      const grid = document.getElementById("projectsGrid");
+      const archGrid = document.getElementById("archivedProjectsGrid");
+      const activeList = state.projects.filter(p => !p.archived);
+      const archList = state.projects.filter(p => p.archived);
+      document.getElementById("archivedCount").textContent = archList.length;
+
+      grid.innerHTML = activeList.length ? activeList.map(p => {
+        const openCount = p.tasks.filter(t => !t.done).length;
+        const isCurrent = p.id === state.activeProjectId;
+        return `
+        <div class="border ${isCurrent ? "border-teal-600 ring-2 ring-teal-100" : "border-slate-200"} rounded-2xl p-4 bg-white space-y-3 hover:border-teal-500 transition">
+          <div data-action="open-project-tasks" data-id="${p.id}" class="cursor-pointer space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900">${escapeHtml(p.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(p.client || "")}</p>
+              </div>
+              <span class="text-xs font-bold bg-teal-50 text-teal-800 px-2.5 py-1 rounded-full">${p.progress}%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-teal-700 h-2.5 rounded-full" style="width:${p.progress}%"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+            <span>משימות פתוחות: <strong>${openCount}</strong> · פרוטוקולים: <strong>${p.protocols.length}</strong></span>
+            <div class="flex gap-1.5">
+              <button type="button" data-action="open-project-tasks" data-id="${p.id}" class="bg-teal-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+                משימות ודוח
+              </button>
+              <button type="button" data-action="archive-project" data-id="${p.id}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg">
+                העבר לארכיון
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join("") : `<p class="text-xs text-slate-400">אין פרויקטים פעילים.</p>`;
+
+      archGrid.innerHTML = archList.length ? archList.map(p => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2 opacity-85">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-700">${escapeHtml(p.name)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(p.client || "")} · הסתיים (${p.progress}%)</p>
+            </div>
+            <button type="button" data-action="restore-project" data-id="${p.id}" class="bg-white border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-100">
+              שחזר לפעיל
+            </button>
+          </div>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-400">הארכיון ריק.</p>`;
+    }
+
+    function detectUrgency(subject, body) {
+      const txt = (subject + " " + body).toLowerCase();
+      const urgentWords = ["דחוף", "מיידי", "עצירה", "בטיחות", "סכנה", "עיכוב", "ליקוי חמור", "urgent", "asap", "critical"];
+      const mediumWords = ["עדכון", "תכנית", "ישיבה", "הצעת מחיר", "תיאום", "בדיקה"];
+      if (urgentWords.some(w => txt.includes(w))) return "urgent";
+      if (mediumWords.some(w => txt.includes(w))) return "medium";
+      return "low";
+    }
+
+    function renderEmails() {
+      const filter = document.getElementById("emailFilter").value;
+      const list = document.getElementById("emailTriageList");
+      const items = state.emails.filter(e => filter === "all" || e.urgency === filter);
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">אין הודעות להצגה בסינון זה.</p>`;
+        return;
+      }
+      const badgeMap = {
+        urgent: { label: "דחוף", cls: "bg-rose-100 text-rose-800 border-rose-200" },
+        medium: { label: "בינוני", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+        low: { label: "רגיל", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+      };
+      list.innerHTML = items.map(e => {
+        const b = badgeMap[e.urgency] || badgeMap.low;
+        return `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(e.subject)}</div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${b.cls}">${b.label}</span>
+          </div>
+          <div class="text-xs text-slate-500">מאת: ${escapeHtml(e.sender)} · ${escapeHtml(e.date)}</div>
+          <p class="text-xs text-slate-700">${escapeHtml(e.body)}</p>
+          <div class="flex gap-2 pt-1">
+            <button type="button" data-action="email-to-task" data-id="${e.id}" class="bg-teal-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">הפוך למשימה בפרויקט</button>
+            <button type="button" data-action="del-email" data-id="${e.id}" class="text-rose-600 text-xs font-semibold px-2 py-1.5">מחק</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function syncDraftInputsToUI() {
+      document.getElementById("reportType").value = state.draft.reportType;
+      document.getElementById("reportDate").value = state.draft.reportDate;
+      document.getElementById("reportNumber").value = state.draft.reportNumber;
+      document.getElementById("reportLocation").value = state.draft.reportLocation;
+    }
+
+    function buildPreviewHtml(protocolData) {
+      const proj = getActiveProject();
+      const d = protocolData || state.draft;
+      const presentList = proj.participants.filter(p => p.present);
+      const permList = proj.participants.filter(p => p.permanent);
+      const openTasks = proj.tasks.filter(t => !t.done);
+
+      return `
+        <div class="flex flex-wrap justify-between items-start gap-2 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">${escapeHtml(d.reportType)} — מס' ${escapeHtml(d.reportNumber)}</h1>
+            <p class="text-sm font-bold text-teal-800 mt-1">פרויקט: ${escapeHtml(proj.name)}</p>
+            <p class="text-xs text-slate-600">מזמין: ${escapeHtml(proj.client || "-")} · מיקום: ${escapeHtml(d.reportLocation || "-")}</p>
+          </div>
+          <div class="text-left text-xs text-slate-700">
+            <div><strong>תאריך:</strong> ${escapeHtml(d.reportDate)}</div>
+            <div><strong>אחוז השלמה:</strong> ${proj.progress}%</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="border border-slate-200 rounded-xl p-3">
+            <div class="font-bold text-slate-800 mb-1">נוכחים בפגישה:</div>
+            <ul class="list-disc pr-4 space-y-0.5">
+              ${presentList.length ? presentList.map(p => `<li>${escapeHtml(p.name)} (${escapeHtml(p.role)})</li>`).join("") : "<li>לא סומנו נוכחים</li>"}
+            </ul>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3">
+            <div class="font-bold text-slate-800 mb-1">רשימת תפוצה קבועה:</div>
+            <ul class="list-disc pr-4 space-y-0.5">
+              ${permList.length ? permList.map(p => `<li>${escapeHtml(p.name)}${p.email ? " — " + escapeHtml(p.email) : ""}</li>`).join("") : "<li>אין מכותבים קבועים</li>"}
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-sm font-bold border-b border-slate-300 pb-1">פירוט סעיפי הדוח</h2>
+          ${d.sections.map((s, i) => `
+            <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+              <div class="font-bold text-sm text-slate-900">${i + 1}. ${escapeHtml(s.title)}</div>
+              <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(s.text || "—")}</p>
+              ${s.isTask ? `<div class="text-xs text-teal-800 font-semibold">משימה לביצוע — אחראי: ${escapeHtml(s.taskOwner || "לא צוין")}</div>` : ""}
+              ${s.photos && s.photos.length ? `
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${s.photos.map(ph => `<img src="${ph}" alt="תמונה" class="h-32 w-auto rounded-lg border border-slate-300" />`).join("")}
+                </div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-sm font-bold border-b border-slate-300 pb-1">משימות פתוחות בפרויקט (${openTasks.length})</h2>
+          ${openTasks.length ? `
+            <table class="w-full text-xs border-collapse border border-slate-300">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 p-2 text-right">משימה</th>
+                  <th class="border border-slate-300 p-2 text-right">אחראי לטיפול</th>
+                  <th class="border border-slate-300 p-2 text-right">תאריך לטיפול</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${openTasks.map(t => `
+                  <tr>
+                    <td class="border border-slate-300 p-2">${escapeHtml(t.title)}</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(t.owner || "-")}</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(t.dueDate || t.date || "-")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>` : `<p class="text-xs text-slate-500">אין משימות פתוחות.</p>`}
+        </div>
+      `;
+    }
+
+    function openPreview(protocolData = null) {
+      document.getElementById("previewContent").innerHTML = buildPreviewHtml(protocolData);
+      const modal = document.getElementById("previewModal");
+      modal.classList.remove("hidden");
+    }
+
+    function closePreview() {
+      document.getElementById("previewModal").classList.add("hidden");
+    }
+
+    let manualStopRequested = false;
+
+    function stopActiveRecognition() {
+      manualStopRequested = true;
+      if (activeRecognition) {
+        const oldRec = activeRecognition;
+        oldRec.onresult = null;
+        oldRec.onerror = null;
+        oldRec.onend = null;
+        try { oldRec.abort(); } catch (e) {
+          try { oldRec.stop(); } catch (e2) {}
+        }
+      }
+      activeRecognition = null;
+      recordingSectionId = null;
+      const taskMicBtn = document.getElementById("btnMicNewTask");
+      if (taskMicBtn) {
+        taskMicBtn.className = "bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold px-2.5 py-2 rounded-lg shrink-0";
+        taskMicBtn.textContent = "🎤";
+      }
+    }
+
+    function focusFallbackDictation(targetId) {
+      const el = targetId === "__new_task__"
+        ? document.getElementById("newTaskTitle")
+        : document.querySelector(`textarea[data-id="${targetId}"]`);
+      if (el) el.focus();
+      const hint = document.getElementById("micHint-" + targetId);
+      if (hint) hint.classList.remove("hidden");
+      showToast("השתמש בכפתור המיקרופון 🎤 במקלדת האייפון למטה להכתבה מיידית", "error");
+    }
+
+    function startSpeechSession(targetId, getBaseText, setDisplayText, onStopUI) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        focusFallbackDictation(targetId);
+        return;
+      }
+      if (recordingSectionId === targetId && activeRecognition) {
+        stopActiveRecognition();
+        if (onStopUI) onStopUI();
+        return;
+      }
+      stopActiveRecognition();
+      manualStopRequested = false;
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const rec = new SpeechRec();
+      rec.lang = "he-IL";
+      rec.continuous = !isIOS;
+      rec.interimResults = true;
+
+      recordingSectionId = targetId;
+      activeRecognition = rec;
+      let baseText = getBaseText().trim();
+      let gotAnyResult = false;
+
+      if (onStopUI) onStopUI();
+      showToast("מקליט בעברית... דבר כעת ולחץ שוב לעצירה");
+
+      rec.onresult = (event) => {
+        if (activeRecognition !== rec) return;
+        gotAnyResult = true;
+        let interim = "";
+        let finalized = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalized += t + " ";
+          } else {
+            interim += t;
+          }
+        }
+        const combined = [baseText, finalized.trim(), interim.trim()].filter(Boolean).join(" ");
+        setDisplayText(combined, !interim);
+      };
+
+      rec.onerror = (ev) => {
+        if (activeRecognition !== rec) return;
+        const errCode = ev && ev.error ? ev.error : "";
+        if (errCode === "no-speech" && !manualStopRequested) return;
+        stopActiveRecognition();
+        if (onStopUI) onStopUI();
+        focusFallbackDictation(targetId);
+      };
+
+      rec.onend = () => {
+        if (activeRecognition !== rec) return;
+        if (!manualStopRequested && isIOS && gotAnyResult) {
+          baseText = getBaseText().trim();
+          gotAnyResult = false;
+          setTimeout(() => {
+            if (activeRecognition !== rec || manualStopRequested) return;
+            try {
+              rec.start();
+            } catch (e) {
+              stopActiveRecognition();
+              if (onStopUI) onStopUI();
+            }
+          }, 200);
+          return;
+        }
+        const hadResult = gotAnyResult;
+        stopActiveRecognition();
+        if (onStopUI) onStopUI();
+        if (!hadResult && !manualStopRequested) {
+          focusFallbackDictation(targetId);
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        stopActiveRecognition();
+        if (onStopUI) onStopUI();
+        focusFallbackDictation(targetId);
+      }
+    }
+
+    function toggleDictation(secId) {
+      startSpeechSession(
+        secId,
+        () => {
+          const sec = state.draft.sections.find(s => s.id === secId);
+          return sec ? sec.text : "";
+        },
+        (combined, isFinal) => {
+          const sec = state.draft.sections.find(s => s.id === secId);
+          if (sec) {
+            sec.text = combined;
+            if (isFinal) saveState();
+            const ta = document.querySelector(`textarea[data-id="${secId}"]`);
+            if (ta) ta.value = combined;
+          }
+        },
+        () => renderSections()
+      );
+    }
+
+    function toggleNewTaskDictation() {
+      startSpeechSession(
+        "__new_task__",
+        () => {
+          const inp = document.getElementById("newTaskTitle");
+          return inp ? inp.value : "";
+        },
+        (combined) => {
+          const inp = document.getElementById("newTaskTitle");
+          if (inp) inp.value = combined;
+        },
+        () => {
+          const btn = document.getElementById("btnMicNewTask");
+          if (!btn) return;
+          if (recordingSectionId === "__new_task__") {
+            btn.className = "bg-rose-600 text-white pulse-mic text-xs font-bold px-2.5 py-2 rounded-lg shrink-0";
+            btn.textContent = "⏹";
+          } else {
+            btn.className = "bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold px-2.5 py-2 rounded-lg shrink-0";
+            btn.textContent = "🎤";
+          }
+        }
+      );
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob(["\uFEFF" + content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportWord() {
+      const proj = getActiveProject();
+      const logoSrc = document.getElementById("previewLogoImg").src;
+      const bodyHtml = document.getElementById("previewContent").innerHTML;
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl" lang="he">
+        <head><meta charset="utf-8"><title>${escapeHtml(proj.name)}</title>
+        <style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #999;padding:6px;}</style>
+        </head>
+        <body>
+          <div><img src="${logoSrc}" style="max-width:100%;height:auto;" /></div>
+          <hr/>
+          ${bodyHtml}
+        </body></html>`;
+      downloadFile(`דוח_${proj.name}_${state.draft.reportDate}.doc`, html, "application/msword;charset=utf-8");
+      showToast("קובץ Word ירד למכשיר", "success");
+    }
+
+    function exportExcel() {
+      const proj = getActiveProject();
+      const d = state.draft;
+      const rows = [
+        ["חברה", "א. יהתד מהנדסים - ניהול פיקוח וייזום פרויקטים בע\"מ"],
+        ["פרויקט", proj.name],
+        ["אחוז השלמה", proj.progress + "%"],
+        ["סוג דוח", d.reportType],
+        ["תאריך", d.reportDate],
+        ["מספר דוח", d.reportNumber],
+        [],
+        ["מס'", "כותרת סעיף", "תוכן", "אחראי משימה"]
+      ];
+      d.sections.forEach((s, i) => {
+        rows.push([i + 1, s.title, s.text, s.isTask ? (s.taskOwner || "כללי") : ""]);
+      });
+      rows.push([], ["משימות פתוחות בפרויקט", "אחראי לטיפול", "תאריך לטיפול"]);
+      proj.tasks.filter(t => !t.done).forEach(t => {
+        rows.push([t.title, t.owner, t.dueDate || t.date || ""]);
+      });
+
+      const tableHtml = `<html dir="rtl" lang="he"><head><meta charset="utf-8"></head><body><table border="1">` +
+        rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("") +
+        `</table></body></html>`;
+      downloadFile(`דוח_${proj.name}_${d.reportDate}.xls`, tableHtml, "application/vnd.ms-excel;charset=utf-8");
+      showToast("קובץ Excel ירד למכשיר", "success");
+    }
+
+    function buildPlainSummaryText() {
+      const proj = getActiveProject();
+      const d = state.draft;
+      const present = proj.participants.filter(p => p.present).map(p => p.name).join(", ") || "לא צוין";
+      let txt = `*א. יהתד מהנדסים*\n*${d.reportType} מס' ${d.reportNumber}*\nפרויקט: ${proj.name} (${proj.progress}% השלמה)\nתאריך: ${d.reportDate}\nנוכחים: ${present}\n\n`;
+      d.sections.forEach((s, i) => {
+        txt += `${i + 1}. *${s.title}*\n${s.text || "-"}\n\n`;
+      });
+      const openTasks = proj.tasks.filter(t => !t.done);
+      if (openTasks.length) {
+        txt += `*משימות פתוחות:*\n` + openTasks.map(t => `- ${t.title} (${t.owner || "ללא אחראי"})`).join("\n");
+      }
+      return txt;
+    }
+
+    function renderAll() {
+      renderProjectSelector();
+      renderBadges();
+      renderParticipants();
+      renderSections();
+      renderSavedProtocols();
+      renderTasks();
+      renderProjectsGrid();
+      renderEmails();
+      syncDraftInputsToUI();
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + tab).classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900";
+        });
+        btn.className = "tab-btn py-2 px-2 rounded-lg bg-white text-teal-800 shadow-sm";
+        saveState();
+      });
+    });
+
+    document.getElementById("projectSelect").addEventListener("change", (e) => {
+      state.activeProjectId = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("reportProgressUpdate").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      const proj = getActiveProject();
+      proj.progress = val;
+      document.getElementById("reportProgressVal").textContent = val + "%";
+      document.getElementById("activeProjectProgressChip").textContent = `השלמה: ${val}%`;
+      saveState();
+      renderProjectSelector();
+      renderProjectsGrid();
+    });
+
+    ["reportType", "reportDate", "reportNumber", "reportLocation"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state.draft[id] = e.target.value;
+        saveState();
+      });
+    });
+
+    document.getElementById("btnToggleAddPerson").addEventListener("click", () => {
+      document.getElementById("addPersonForm").classList.toggle("hidden");
+    });
+
+    document.getElementById("btnCancelPerson").addEventListener("click", () => {
+      document.getElementById("addPersonForm").classList.add("hidden");
+    });
+
+    document.getElementById("btnSavePerson").addEventListener("click", () => {
+      const name = document.getElementById("newPersonName").value.trim();
+      const role = document.getElementById("newPersonRole").value.trim();
+      const email = document.getElementById("newPersonEmail").value.trim();
+      if (!name) { showToast("נא להזין שם משתתף", "error"); return; }
+      const proj = getActiveProject();
+      proj.participants.push({ id: "u" + Date.now(), name, role: role || "משתתף", email, present: true, permanent: true });
+      document.getElementById("newPersonName").value = "";
+      document.getElementById("newPersonRole").value = "";
+      document.getElementById("newPersonEmail").value = "";
+      document.getElementById("addPersonForm").classList.add("hidden");
+      saveState();
+      renderParticipants();
+      showToast("המשתתף נוסף ונשמר קבוע לפרויקט", "success");
+    });
+
+    function handleParticipantEmailEdit(e) {
+      const target = e.target;
+      if (target.dataset.action === "edit-person-email") {
+        const proj = getActiveProject();
+        const person = proj.participants.find(p => p.id === target.dataset.id);
+        if (person) {
+          person.email = target.value.trim();
+          saveState();
+        }
+      }
+    }
+    document.getElementById("participantsList").addEventListener("input", handleParticipantEmailEdit);
+    document.getElementById("participantsList").addEventListener("change", handleParticipantEmailEdit);
+
+    document.getElementById("participantsList").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      if (!id || !["toggle-present", "toggle-perm", "clear-person-email", "del-person"].includes(action)) return;
+      const proj = getActiveProject();
+      const person = proj.participants.find(p => p.id === id);
+      if (action === "toggle-present" && person) person.present = target.checked;
+      if (action === "toggle-perm" && person) person.permanent = target.checked;
+      if (action === "clear-person-email" && person) person.email = "";
+      if (action === "del-person") proj.participants = proj.participants.filter(p => p.id !== id);
+      saveState();
+      renderParticipants();
+    });
+
+    document.getElementById("btnAddSection").addEventListener("click", () => {
+      state.draft.sections.push({ id: "s" + Date.now(), title: "סעיף חדש", text: "", photos: [], isTask: true, taskOwner: "פיקוח", taskDueDate: "" });
+      saveState();
+      renderSections();
+    });
+
+    function handleSectionFieldEdit(e) {
+      const target = e.target;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      const sec = state.draft.sections.find(s => s.id === id);
+      if (!sec) return;
+      if (action === "sec-title") sec.title = target.value;
+      if (action === "sec-text") sec.text = target.value;
+      if (action === "sec-owner-select") {
+        if (target.value === "__custom__") {
+          sec.taskOwner = "";
+          target.outerHTML = `<input type="text" data-action="sec-owner" data-id="${sec.id}" placeholder="הקלד שם אחראי..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white" />`;
+          return;
+        }
+        sec.taskOwner = target.value;
+      }
+      if (action === "sec-owner") sec.taskOwner = target.value;
+      if (action === "sec-duedate") sec.taskDueDate = target.value;
+      saveState();
+    }
+    document.getElementById("sectionsContainer").addEventListener("input", handleSectionFieldEdit);
+
+    document.getElementById("sectionsContainer").addEventListener("change", (e) => {
+      handleSectionFieldEdit(e);
+      const target = e.target;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      const sec = state.draft.sections.find(s => s.id === id);
+      if (!sec) return;
+      if (action === "sec-istask") {
+        sec.isTask = target.checked;
+        saveState();
+        renderSections();
+      } else if (action === "photo-sec" && target.files) {
+        Array.from(target.files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            sec.photos = sec.photos || [];
+            sec.photos.push(ev.target.result);
+            saveState();
+            renderSections();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    });
+
+    document.getElementById("sectionsContainer").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      if (action === "mic-sec") toggleDictation(id);
+      if (action === "del-sec") {
+        if (recordingSectionId === id) stopActiveRecognition();
+        state.draft.sections = state.draft.sections.filter(s => s.id !== id);
+        saveState();
+        renderSections();
+        showToast("השורה נמחקה");
+      }
+      if (action === "del-photo") {
+        const sec = state.draft.sections.find(s => s.id === id);
+        const pIdx = Number(target.dataset.pidx);
+        if (sec && sec.photos) {
+          sec.photos.splice(pIdx, 1);
+          saveState();
+          renderSections();
+        }
+      }
+    });
+
+    document.getElementById("btnSaveProtocol").addEventListener("click", () => {
+      const proj = getActiveProject();
+      const protocolCopy = JSON.parse(JSON.stringify(state.draft));
+      protocolCopy.id = "pr" + Date.now();
+      protocolCopy.progress = proj.progress;
+      proj.protocols.push(protocolCopy);
+
+      let addedTasks = 0;
+      state.draft.sections.forEach(s => {
+        if (s.isTask && s.text.trim()) {
+          proj.tasks.push({
+            id: "t" + Date.now() + Math.random().toString(36).slice(2, 5),
+            title: `${s.title}: ${s.text.trim()}`,
+            owner: s.taskOwner || "לא צוין",
+            done: false,
+            date: state.draft.reportDate,
+            dueDate: s.taskDueDate || state.draft.reportDate
+          });
+          addedTasks++;
+        }
+      });
+
+      saveState();
+      renderSavedProtocols();
+      renderTasks();
+      renderBadges();
+      renderProjectsGrid();
+      showToast(`הפרוטוקול נשמר בהצלחה! נוספו ${addedTasks} משימות לפרויקט`, "success");
+    });
+
+    document.getElementById("savedProtocolsList").addEventListener("click", (e) => {
+      const target = e.target;
+      if (target.dataset.action === "load-protocol") {
+        const proj = getActiveProject();
+        const pr = proj.protocols.find(p => p.id === target.dataset.id);
+        if (pr) openPreview(pr);
+      }
+    });
+
+    document.getElementById("btnPreviewReport").addEventListener("click", () => openPreview(null));
+    document.getElementById("btnExitPreviewTop").addEventListener("click", closePreview);
+    document.getElementById("btnExitPreviewBottom").addEventListener("click", closePreview);
+    document.getElementById("btnExportPDF").addEventListener("click", () => window.print());
+    document.getElementById("btnExportWord").addEventListener("click", exportWord);
+    document.getElementById("btnExportExcel").addEventListener("click", exportExcel);
+
+    document.getElementById("btnSendWhatsApp").addEventListener("click", () => {
+      const txt = encodeURIComponent(buildPlainSummaryText());
+      window.open(`https://wa.me/?text=${txt}`, "_blank");
+    });
+
+    document.getElementById("btnSendOutlook").addEventListener("click", () => {
+      const proj = getActiveProject();
+      const emails = proj.participants.filter(p => (p.present || p.permanent) && p.email).map(p => p.email).join(",");
+      const subject = encodeURIComponent(`${state.draft.reportType} — ${proj.name} (${state.draft.reportDate})`);
+      const body = encodeURIComponent(buildPlainSummaryText().replace(/\*/g, ""));
+      window.location.href = `mailto:${emails}?subject=${subject}&body=${body}`;
+    });
+
+    // Tasks Tab
+    document.getElementById("btnGoToReportFromTasks").addEventListener("click", () => {
+      document.querySelector('.tab-btn[data-tab="report"]').click();
+    });
+
+    document.getElementById("newTaskOwnerSelect").addEventListener("change", (e) => {
+      const customInp = document.getElementById("newTaskOwnerCustom");
+      if (e.target.value === "__custom__") {
+        customInp.classList.remove("hidden");
+        customInp.focus();
+      } else {
+        customInp.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("btnAddManualTask").addEventListener("click", () => {
+      const title = document.getElementById("newTaskTitle").value.trim();
+      const selVal = document.getElementById("newTaskOwnerSelect").value;
+      const customVal = document.getElementById("newTaskOwnerCustom").value.trim();
+      const owner = selVal === "__custom__" ? customVal : selVal;
+      const dueDate = document.getElementById("newTaskDueDate").value;
+      if (!title) { showToast("נא להזין תיאור משימה", "error"); return; }
+      const proj = getActiveProject();
+      proj.tasks.unshift({
+        id: "t" + Date.now(),
+        title,
+        owner: owner || "פיקוח",
+        done: false,
+        date: new Date().toISOString().slice(0, 10),
+        dueDate: dueDate || new Date().toISOString().slice(0, 10)
+      });
+      document.getElementById("newTaskTitle").value = "";
+      document.getElementById("newTaskOwnerCustom").value = "";
+      document.getElementById("newTaskOwnerCustom").classList.add("hidden");
+      document.getElementById("newTaskDueDate").value = "";
+      saveState();
+      renderTasks();
+      renderBadges();
+      renderProjectsGrid();
+      showToast("המשימה נוספה לפרויקט", "success");
+    });
+
+    document.getElementById("btnClearCompletedTasks").addEventListener("click", () => {
+      const proj = getActiveProject();
+      proj.tasks = proj.tasks.filter(t => !t.done);
+      saveState();
+      renderTasks();
+      renderBadges();
+      renderProjectsGrid();
+      showToast("המשימות שבוצעו נמחקו", "success");
+    });
+
+    function handleTaskFieldEdit(e) {
+      const target = e.target;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      const proj = getActiveProject();
+      const t = proj.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (action === "task-owner-select") {
+        if (target.value === "__custom__") {
+          target.outerHTML = `<input type="text" data-action="task-owner-edit" data-id="${t.id}" value="${escapeHtml(t.owner || "")}" placeholder="הקלד שם אחראי..." class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white w-32" />`;
+          return;
+        }
+        t.owner = target.value;
+        saveState();
+      } else if (action === "task-owner-edit") {
+        t.owner = target.value;
+        saveState();
+      } else if (action === "task-duedate-edit") {
+        t.dueDate = target.value;
+        saveState();
+      }
+    }
+    document.getElementById("tasksList").addEventListener("input", handleTaskFieldEdit);
+    document.getElementById("tasksList").addEventListener("change", handleTaskFieldEdit);
+
+    document.getElementById("btnMicNewTask").addEventListener("click", toggleNewTaskDictation);
+
+    document.getElementById("tasksList").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      const proj = getActiveProject();
+      if (action === "toggle-task") {
+        const t = proj.tasks.find(x => x.id === id);
+        if (t) t.done = target.checked;
+      } else if (action === "delete-task") {
+        proj.tasks = proj.tasks.filter(x => x.id !== id);
+        showToast("המשימה נמחקה");
+      } else {
+        return;
+      }
+      saveState();
+      renderTasks();
+      renderBadges();
+      renderProjectsGrid();
+    });
+
+    // Projects Modal & Grid
+    function openProjectModal() {
+      document.getElementById("newProjectModal").classList.remove("hidden");
+      document.getElementById("newProjectModal").classList.add("flex");
+    }
+    function closeProjectModal() {
+      document.getElementById("newProjectModal").classList.add("hidden");
+      document.getElementById("newProjectModal").classList.remove("flex");
+    }
+
+    document.getElementById("btnOpenNewProject").addEventListener("click", openProjectModal);
+    document.getElementById("btnNewProjectFromTab").addEventListener("click", openProjectModal);
+    document.getElementById("btnCloseProjectModal").addEventListener("click", closeProjectModal);
+    document.getElementById("btnCancelProjectModal").addEventListener("click", closeProjectModal);
+
+    document.getElementById("btnCreateProject").addEventListener("click", () => {
+      const name = document.getElementById("npName").value.trim();
+      const client = document.getElementById("npClient").value.trim();
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById("npProgress").value) || 0));
+      if (!name) { showToast("נא להזין שם פרויקט", "error"); return; }
+      const newId = "p" + Date.now();
+      state.projects.push({
+        id: newId,
+        name,
+        client,
+        progress,
+        archived: false,
+        participants: [{ id: "u" + Date.now(), name: "יונה איזיקוביץ", role: "א. יהתד מהנדסים", email: "", present: true, permanent: true }],
+        protocols: [],
+        tasks: []
+      });
+      state.activeProjectId = newId;
+      document.getElementById("npName").value = "";
+      document.getElementById("npClient").value = "";
+      document.getElementById("npProgress").value = "0";
+      closeProjectModal();
+      saveState();
+      renderAll();
+      showToast("הפרויקט החדש נפתח ונבחר", "success");
+    });
+
+    document.getElementById("projectsGrid").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      const action = el.dataset.action;
+      const id = el.dataset.id;
+      if (action === "open-project-tasks") {
+        state.activeProjectId = id;
+        saveState();
+        renderAll();
+        document.querySelector('.tab-btn[data-tab="tasks"]').click();
+      } else if (action === "archive-project") {
+        const activeList = getActiveProjectsList();
+        if (activeList.length <= 1) {
+          showToast("חייב להישאר לפחות פרויקט פעיל אחד", "error");
+          return;
+        }
+        const p = state.projects.find(x => x.id === id);
+        if (p) p.archived = true;
+        saveState();
+        renderAll();
+        showToast("הפרויקט הועבר לארכיון", "success");
+      }
+    });
+
+    document.getElementById("archivedProjectsGrid").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      if (el.dataset.action === "restore-project") {
+        const p = state.projects.find(x => x.id === el.dataset.id);
+        if (p) {
+          p.archived = false;
+          state.activeProjectId = p.id;
+        }
+        saveState();
+        renderAll();
+        showToast("הפרויקט שוחזר לרשימה הפעילה", "success");
+      }
+    });
+
+    // Email Triage Tab
+    document.getElementById("btnAddEmailTriage").addEventListener("click", () => {
+      const sender = document.getElementById("emailSender").value.trim();
+      const subject = document.getElementById("emailSubject").value.trim();
+      const body = document.getElementById("emailBody").value.trim();
+      const chosen = document.getElementById("emailUrgency").value;
+      if (!subject && !body) { showToast("נא להזין נושא או תוכן מייל", "error"); return; }
+      const urgency = chosen === "auto" ? detectUrgency(subject, body) : chosen;
+      state.emails.unshift({
+        id: "e" + Date.now(),
+        sender: sender || "שולח חיצוני",
+        subject: subject || "עדכון עבודה",
+        body,
+        urgency,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      document.getElementById("emailSender").value = "";
+      document.getElementById("emailSubject").value = "";
+      document.getElementById("emailBody").value = "";
+      saveState();
+      renderEmails();
+      renderBadges();
+      showToast("המייל סווג והוסף למעקב", "success");
+    });
+
+    document.getElementById("emailFilter").addEventListener("change", renderEmails);
+
+    document.getElementById("emailTriageList").addEventListener("click", (e) => {
+      const action = e.target.dataset.action;
+      const id = e.target.dataset.id;
+      if (!action) return;
+      if (action === "del-email") {
+        state.emails = state.emails.filter(x => x.id !== id);
+        saveState();
+        renderEmails();
+        renderBadges();
+      } else if (action === "email-to-task") {
+        const em = state.emails.find(x => x.id === id);
+        if (em) {
+          const proj = getActiveProject();
+          proj.tasks.unshift({
+            id: "t" + Date.now(),
+            title: `[${em.urgency === "urgent" ? "דחוף" : "מייל"}] ${em.subject} (${em.sender})`,
+            owner: "יונה",
+            done: false,
+            date: em.date
+          });
+          saveState();
+          renderTasks();
+          renderBadges();
+          renderProjectsGrid();
+          showToast("המייל הפך למשימה בפרויקט הפעיל", "success");
+        }
+      }
+    });
+
+    // Init
+    renderAll();
+  </script>
+</body>
+</html>
