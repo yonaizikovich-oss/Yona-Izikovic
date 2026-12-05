@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ברזל-צ'ק">
+    <title>ברזל-צ'ק | בקרת ביצוע ואומדן קונסטרוקציה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            background-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .tab-inactive {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #eab308;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, header, #inlineApiBanner, #settingsModal, #loadingOverlay, #appToast {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-only-header {
+                display: flex !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border, .border-slate-200 {
+                border-color: #cbd5e1 !important;
+            }
+            input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+        .print-only-header {
+            display: none;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, header, #inlineApiBanner, #settingsModal, #loadingOverlay, #appToast {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-only-header {
+                display: flex !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border, .border-slate-200 {
+                border-color: #cbd5e1 !important;
+            }
+            input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+        .print-only-header {
+            display: none;
+        }
+
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, header, #inlineApiBanner, #settingsModal, #loadingOverlay, #appToast {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-only-header {
+                display: flex !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border, .border-slate-200 {
+                border-color: #cbd5e1 !important;
+            }
+            input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+        .print-only-header {
+            display: none;
+        }
+
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-10">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-950 p-2 rounded-lg font-extrabold text-lg leading-none shadow">
+                    Ø
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight">ברזל-צ'ק <span class="text-amber-400 text-xs font-medium bg-slate-800 px-2 py-0.5 rounded mr-1">PRO</span></h1>
+                    <p class="text-xs text-slate-400">בקרת ביצוע בשטח ואומדן כמויות קונסטרוקציה</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSettingsModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition" title="הגדרות לוגו וחברה">
+                    <span>🏢</span>
+                    <span class="hidden sm:inline">לוגו ופרטי חברה</span>
+                </button>
+                <button onclick="toggleSettingsModal()" id="apiStatusBtn" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+                    <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                    <span id="apiStatusText">הגדר מפתח API</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- API Key Modal -->
+    <div id="settingsModal" style="display: none;" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900">הגדרת מפתח Google AI Studio</h2>
+                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                כדי שהמערכת תוכל לנתח תוכניות קונסטרוקציה וצילומים מהשטח, יש להזין מפתח API חינמי מ-Google AI Studio. המפתח נשמר מקומית בדפדפן שלך בלבד.
+            </p>
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">מפתח API (Gemini API Key):</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none dir-ltr text-left" dir="ltr">
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-4 text-xs text-slate-600 space-y-1">
+                <div class="font-bold text-slate-800">אין לך מפתח? הפק בחינם תוך דקה:</div>
+                <div>1. היכנס לאתר <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-blue-600 underline font-medium">Google AI Studio</a></div>
+                <div>2. לחץ על <strong>Create API Key</strong> והעתק את הקוד לכאן.</div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-4 mb-4 space-y-3">
+                <div class="text-sm font-bold text-slate-900">מיתוג דו"ח PDF (לוגו ופרטי חברה)</div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">שם החברה / המשרד המפקח:</label>
+                    <input type="text" id="companyNameInput" value="י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע״מ" placeholder="הזן שם חברה..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">שם המפקח / עורך הדו"ח:</label>
+                    <input type="text" id="inspectorNameInput" value="יונה איזיקוביץ" placeholder="הזן שם מלא..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">לוגו החברה (PNG / JPG):</label>
+                    <div class="flex items-center gap-3">
+                        <div class="relative px-3.5 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 cursor-pointer overflow-hidden">
+                            <span>🖼️ בחר תמונת לוגו</span>
+                            <input type="file" id="companyLogoInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleLogoUpload(this)">
+                        </div>
+                        <img id="settingsLogoPreview" class="hidden h-12 max-w-[140px] object-contain border border-slate-200 rounded-lg p-1 bg-white" />
+                        <button type="button" id="removeLogoBtn" onclick="clearCompanyLogo()" class="hidden text-xs text-red-600 underline">הסר לוגו</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end">
+                <button onclick="clearApiKey()" class="px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition">מחק מפתח</button>
+                <button onclick="saveSettings()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow transition">שמור הגדרות</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 pt-5 flex-1">
+
+        <!-- Inline Quick API Key Banner -->
+        <div id="inlineApiBanner" class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 mb-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <div class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                    <span>🔑</span>
+                    <span>שלב ראשון: הדבק כאן את מפתח ה-API מ-Google AI Studio</span>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="inlineApiKeyInput" oninput="autoDetectApiKey(this.value)" onpaste="setTimeout(() => autoDetectApiKey(this.value), 50)" placeholder="הדבק מפתח שמתחיל ב-AIza..." dir="ltr" class="flex-1 px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-left focus:ring-2 focus:ring-amber-500 outline-none">
+                <button type="button" id="saveInlineKeyBtn" onclick="saveInlineApiKey()" style="touch-action: manipulation; -webkit-appearance: none;" class="cursor-pointer px-5 py-3 bg-slate-900 active:bg-slate-700 text-white text-sm font-bold rounded-xl shadow transition">
+                    שמור וחבר מפתח
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5">המפתח נשמר בדפדפן שלך בלבד. לאחר השמירה חלונית זו תיסגר אוטומטית.</p>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="no-print grid grid-cols-2 gap-2 p-1.5 bg-slate-200/80 rounded-2xl mb-6">
+            <button id="tabBtnField" onclick="switchTab('field')" class="tab-active py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
+                <span>📸</span>
+                <span>בקרת ביצוע בשטח (לפני יציקה)</span>
+            </button>
+            <button id="tabBtnEstimate" onclick="switchTab('estimate')" class="tab-inactive py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
+                <span>📊</span>
+                <span>אומדן כמויות ברזל מתוכנית</span>
+            </button>
+        </div>
+
+        <!-- ==================== TAB 1: FIELD INSPECTION ==================== -->
+        <section id="sectionField" class="space-y-5">
+            <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-900 mb-1">השוואת חתך קונסטרוקציה מול ביצוע בפועל</h2>
+                <p class="text-xs text-slate-500 mb-4">העלה צילום/חתך מתוך התוכנית וצלם את הברזל הקשור בשטח לזיהוי חריגות, מוטות חסרים ופסיעת חישוקים.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <!-- Plan / Section Upload -->
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50 hover:bg-slate-100/70 transition relative">
+                        <span class="text-2xl mb-1">📐</span>
+                        <h3 class="text-sm font-bold text-slate-800">1. חתך / פרט מתוך התוכנית</h3>
+                        <p class="text-xs text-slate-500 mb-3">תמונה ברורה או צילום מסך של הקורה/עמוד</p>
+                        <div class="relative inline-flex items-center justify-center px-4 py-2.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 transition overflow-hidden">
+                            <span>📂 בחר קובץ / תמונת תוכנית</span>
+                            <input type="file" id="planImageInput" accept="image/*,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="previewImage(this, 'planPreview', 'planPlaceholder')">
+                        </div>
+                        <div id="planPlaceholder" class="mt-2 text-[11px] text-slate-400">לא נבחר קובץ</div>
+                        <img id="planPreview" class="hidden mt-3 max-h-48 rounded-lg border border-slate-200 object-contain shadow-sm" />
+                    </div>
+
+                    <!-- Field Photo Upload / Camera -->
+                    <div class="border-2 border-dashed border-amber-400/70 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-amber-50/40 hover:bg-amber-50/70 transition relative">
+                        <span class="text-2xl mb-1">🏗️</span>
+                        <h3 class="text-sm font-bold text-slate-800">2. צילום מהשטח (הברזל הקשור)</h3>
+                        <p class="text-xs text-slate-500 mb-3">צלם ישירות מהנייד או העלה תמונה מהגלריה</p>
+                        <div class="flex flex-wrap gap-2 justify-center">
+                            <div class="relative px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 active:scale-95 transition overflow-hidden">
+                                <span>📷</span> <span>צלם עכשיו בשטח</span>
+                                <input type="file" id="fieldCameraInput" accept="image/*" capture="environment" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="previewImage(this, 'fieldPreview', 'fieldPlaceholder')">
+                            </div>
+
+                            <div class="relative px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 inline-flex items-center active:scale-95 transition overflow-hidden">
+                                <span>🖼️ בחר מגלריה / קבצים</span>
+                                <input type="file" id="fieldGalleryInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="previewImage(this, 'fieldPreview', 'fieldPlaceholder')">
+                            </div>
+                        </div>
+                        <div id="fieldPlaceholder" class="mt-2 text-[11px] text-slate-400">לא צולמה תמונה</div>
+                        <img id="fieldPreview" class="hidden mt-3 max-h-48 rounded-lg border border-slate-200 object-contain shadow-sm" />
+                    </div>
+                </div>
+
+                <!-- Optional Element Notes -->
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">זיהוי אלמנט / הערות לבדיקה (אופציונלי):</label>
+                    <input type="text" id="fieldElementNote" placeholder="לדוגמה: קורה ק-12 קומה א', חתך 20/50, חישוקים כל 15 ס״מ..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+
+                <button onclick="runFieldComparison()" id="btnCompare" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                    <span>🔍 בצע השוואה הנדסית ובדוק התאמה</span>
+                </button>
+            </div>
+
+            <!-- Field Results Container -->
+            <div id="fieldResults" class="hidden space-y-4">
+                <!-- Branded Report Header (Visible in PDF / Print & Preview) -->
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-800 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">דו"ח בקרת ביצוע קונסטרוקציה בשטח</div>
+                        <h2 id="reportFieldCompanyTitle" class="text-lg font-extrabold text-slate-900 mt-0.5">י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע"מ</h2>
+                        <div class="text-sm font-bold text-slate-800 mt-0.5">מפקח אחראי: <span id="reportFieldInspectorTop">יונה איזיקוביץ</span></div>
+                        <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                            <span><strong>תאריך בדיקה:</strong> <span id="reportFieldDate"></span></span>
+                            <span><strong>עורך הדו"ח:</strong> <span id="reportFieldInspector">יונה איזיקוביץ</span></span>
+                            <span id="reportFieldElementMeta"></span>
+                        </div>
+                    </div>
+                    <img id="reportFieldLogoImg" class="hidden h-16 max-w-[160px] object-contain" />
+                </div>
+
+                <div id="fieldVerdictBanner" class="p-4 rounded-2xl border flex items-start gap-3 shadow-sm"></div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <h3 class="text-base font-bold text-slate-900">פירוט ממצאי הבקרה</h3>
+                        <div class="no-print flex flex-wrap gap-2">
+                            <button onclick="exportReportToPDF('field')" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                                <span>📄 הפק דו"ח PDF עם לוגו</span>
+                            </button>
+                            <button onclick="copyWhatsappReport()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                                <span>📋 העתק לוואטסאפ</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs">
+                                    <th class="p-2.5 font-bold">רכיב בדיקה</th>
+                                    <th class="p-2.5 font-bold">סימון זיון (כמות וקוטר)</th>
+                                    <th class="p-2.5 font-bold">פירוט נדרש בתוכנית</th>
+                                    <th class="p-2.5 font-bold">ממצא בשטח</th>
+                                    <th class="p-2.5 font-bold">סטטוס</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fieldComparisonTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="fieldNotesBox" class="mt-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+                    <div id="reportFieldPhotoContainer" class="hidden mt-4 pt-4 border-t border-slate-200">
+                        <div class="text-xs font-bold text-slate-700 mb-2">תיעוד מצולם מהשטח בעת הבדיקה:</div>
+                        <img id="reportFieldPhotoImg" class="max-h-64 rounded-xl border border-slate-300 object-contain" />
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600">
+                        <span><strong>בברכה,</strong> <span id="reportFieldFooterInspector">יונה איזיקוביץ</span> | <span id="reportFieldFooterCompany">י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע"מ</span></span>
+                        <span class="border-b border-slate-400 w-36 inline-block text-center text-[10px] text-slate-400 pb-0.5">חתימה</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: QUANTITY ESTIMATE ==================== -->
+        <section id="sectionEstimate" class="hidden space-y-5">
+            <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-900 mb-1">אומדן כמויות ומשקלי ברזל מתוכנית</h2>
+                <p class="text-xs text-slate-500 mb-4">העלה צילום של טבלת ברזל, מקרא זיון או תוכנית קונסטרוקציה לקבלת חישוב משקלים (ק"ג / טון) ואומדן עלות.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="md:col-span-2 border-2 border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50 hover:bg-slate-100/70 transition relative">
+                        <span class="text-2xl mb-1">📑</span>
+                        <h3 class="text-sm font-bold text-slate-800">העלה תוכנית קונסטרוקציה / טבלת זיון</h3>
+                        <p class="text-xs text-slate-500 mb-3">תומך בתמונות (JPG, PNG) או קובצי PDF</p>
+                        <div class="relative inline-flex items-center justify-center px-5 py-2.5 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-slate-800 active:scale-95 transition overflow-hidden">
+                            <span>📂 בחר קובץ לניתוח (PDF / תמונה)</span>
+                            <input type="file" id="estimateFileInput" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="handleEstimateFile(this)">
+                        </div>
+                        <div id="estimateFileLabel" class="mt-2 text-xs font-medium text-slate-600">לא נבחר קובץ</div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">מחיר ממוצע לטון ברזל (₪):</label>
+                            <input type="number" id="steelPricePerTon" value="5500" onchange="recalculateEstimateTotals()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900 bg-white mb-2">
+                            <p class="text-[11px] text-slate-500">כולל אספקה, כיפוף והרכבה (ניתן לעריכה בכל עת).</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">תוספת פחת / חפיפות (%):</label>
+                            <input type="number" id="wastePercent" value="7" onchange="recalculateEstimateTotals()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-bold text-slate-900 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="runQuantityEstimate()" id="btnEstimate" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                    <span>⚡ חשב כמויות ומשקלי ברזל</span>
+                </button>
+            </div>
+
+            <!-- Estimate Results -->
+            <div id="estimateResults" class="hidden space-y-4">
+                <!-- Branded Report Header for Estimate -->
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-800 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">דו"ח אומדן כמויות ומשקלי ברזל זיון</div>
+                        <h2 id="reportEstCompanyTitle" class="text-lg font-extrabold text-slate-900 mt-0.5">י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע"מ</h2>
+                        <div class="text-sm font-bold text-slate-800 mt-0.5">מפקח / עורך האומדן: <span id="reportEstInspectorTop">יונה איזיקוביץ</span></div>
+                        <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                            <span><strong>תאריך הפקה:</strong> <span id="reportEstDate"></span></span>
+                            <span><strong>הופק ע"י:</strong> <span id="reportEstInspector">יונה איזיקוביץ</span></span>
+                        </div>
+                    </div>
+                    <img id="reportEstLogoImg" class="hidden h-16 max-w-[160px] object-contain" />
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium">משקל נטו (ללא פחת)</div>
+                        <div id="kpiNetWeight" class="text-xl font-extrabold text-slate-900 mt-1">0 ק"ג</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium">סה"כ להזמנה (כולל פחת)</div>
+                        <div id="kpiTotalTons" class="text-xl font-extrabold text-amber-600 mt-1">0.00 טון</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium">סה"כ מוטות / חישוקים</div>
+                        <div id="kpiTotalUnits" class="text-xl font-extrabold text-slate-900 mt-1">0 יח'</div>
+                    </div>
+                    <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
+                        <div class="text-xs text-slate-300 font-medium">אומדן עלות משוער</div>
+                        <div id="kpiTotalCost" class="text-xl font-extrabold text-amber-400 mt-1">0 ₪</div>
+                    </div>
+                </div>
+
+                <!-- Editable Table -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">פירוט רשימת ברזל שחולצה</h3>
+                            <p class="text-xs text-slate-500">ניתן לערוך כמויות, קטרים ואורכים ישירות בטבלה — הסיכום מתעדכן אוטומטית.</p>
+                        </div>
+                        <div class="no-print flex flex-wrap gap-2">
+                            <button onclick="exportReportToPDF('estimate')" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                📄 הפק דו"ח PDF עם לוגו
+                            </button>
+                            <button onclick="addEmptyRebarRow()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition">
+                                + הוסף שורה
+                            </button>
+                            <button onclick="exportEstimateCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                📥 ייצוא לאקסל (CSV)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs">
+                                    <th class="p-2.5 font-bold">אלמנט / תיאור</th>
+                                    <th class="p-2.5 font-bold">סימון (כמות×Ø)</th>
+                                    <th class="p-2.5 font-bold">צורת כיפוף / תפקיד</th>
+                                    <th class="p-2.5 font-bold">סוג ברזל / פלדה</th>
+                                    <th class="p-2.5 font-bold">עובי / קוטר (מ"מ)</th>
+                                    <th class="p-2.5 font-bold">אורך יח' (מ')</th>
+                                    <th class="p-2.5 font-bold">כמות (יח')</th>
+                                    <th class="p-2.5 font-bold">משקל סגולי</th>
+                                    <th class="p-2.5 font-bold">סה"כ משקל (ק"ג)</th>
+                                    <th class="p-2.5"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="estimateTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="estimateNotesBox" class="mt-4 p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-slate-700"></div>
+                    <div class="mt-6 pt-3 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600">
+                        <span><strong>הופק ע"י:</strong> <span id="reportEstFooterInspector">יונה איזיקוביץ</span> | <span id="reportEstFooterCompany">י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע"מ</span></span>
+                        <span class="border-b border-slate-400 w-36 inline-block text-center text-[10px] text-slate-400 pb-0.5">חתימה</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex flex-col items-center justify-center text-white p-4">
+        <div class="loader mb-3"></div>
+        <div id="loadingText" class="text-sm font-bold">מנתח נתונים הנדסיים...</div>
+        <div class="text-xs text-slate-300 mt-1">פעולה זו אורכת מספר שניות</div>
+    </div>
+
+    <script>
+        const REBAR_WEIGHTS = {
+            6: 0.222,
+            8: 0.395,
+            10: 0.617,
+            12: 0.888,
+            14: 1.208,
+            16: 1.578,
+            18: 1.998,
+            20: 2.466,
+            22: 2.984,
+            25: 3.853,
+            28: 4.834,
+            32: 6.313
+        };
+
+        let estimateRows = [];
+        let lastWhatsappSummary = "";
+        let estimateFileBase64 = null;
+        let estimateFileMime = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateApiStatusUI();
+            updateBrandingUI();
+        });
+
+        let memoryCompanyLogo = '';
+        let memoryCompanyName = 'י. יתד מהנדסים ניהול פיקוח וייזום פרויקטים בע"מ';
+        let memoryInspectorName = 'יונה איזיקוביץ';
+
+        function getCompanyName() {
+            try {
+                const saved = localStorage.getItem('gemini_rebar_company_name');
+                if (saved) return saved;
+            } catch (e) {}
+            return memoryCompanyName;
+        }
+
+        function getInspectorName() {
+            try {
+                const saved = localStorage.getItem('gemini_rebar_inspector_name');
+                if (saved) return saved;
+            } catch (e) {}
+            return memoryInspectorName;
+        }
+
+        function getCompanyLogo() {
+            if (memoryCompanyLogo) return memoryCompanyLogo;
+            try {
+                return localStorage.getItem('gemini_rebar_company_logo') || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function handleLogoUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX_W = 400;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > MAX_W) {
+                        h = Math.round((h * MAX_W) / w);
+                        w = MAX_W;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/png');
+                    memoryCompanyLogo = dataUrl;
+                    try { localStorage.setItem('gemini_rebar_company_logo', dataUrl); } catch (err) {}
+                    updateBrandingUI();
+                    showToast('✓ לוגו החברה נשמר בהצלחה!', false);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCompanyLogo() {
+            memoryCompanyLogo = '';
+            try { localStorage.removeItem('gemini_rebar_company_logo'); } catch (e) {}
+            updateBrandingUI();
+            showToast('לוגו החברה הוסר.', false);
+        }
+
+        function updateBrandingUI() {
+            const name = getCompanyName();
+            const inspector = getInspectorName();
+            const logo = getCompanyLogo();
+
+            const nameInp = document.getElementById('companyNameInput');
+            if (nameInp) nameInp.value = name;
+
+            const inspInp = document.getElementById('inspectorNameInput');
+            if (inspInp) inspInp.value = inspector;
+
+            ['reportFieldInspectorTop', 'reportEstInspectorTop', 'reportFieldInspector', 'reportEstInspector', 'reportFieldFooterInspector', 'reportEstFooterInspector'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = inspector;
+            });
+
+            ['reportFieldFooterCompany', 'reportEstFooterCompany'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = name;
+            });
+
+            const settingsPrev = document.getElementById('settingsLogoPreview');
+            const removeBtn = document.getElementById('removeLogoBtn');
+            if (settingsPrev) {
+                if (logo) {
+                    settingsPrev.src = logo;
+                    settingsPrev.classList.remove('hidden');
+                    if (removeBtn) removeBtn.classList.remove('hidden');
+                } else {
+                    settingsPrev.classList.add('hidden');
+                    if (removeBtn) removeBtn.classList.add('hidden');
+                }
+            }
+
+            ['reportFieldCompanyTitle', 'reportEstCompanyTitle'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = name;
+            });
+
+            ['reportFieldLogoImg', 'reportEstLogoImg'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (logo) {
+                        el.src = logo;
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function saveSettings() {
+            const keyInp = document.getElementById('apiKeyInput');
+            const keyVal = (keyInp ? keyInp.value : '').trim();
+            if (keyVal) {
+                persistApiKey(keyVal);
+            }
+            const nameInp = document.getElementById('companyNameInput');
+            const nameVal = (nameInp ? nameInp.value : '').trim();
+            if (nameVal) {
+                memoryCompanyName = nameVal;
+                try { localStorage.setItem('gemini_rebar_company_name', nameVal); } catch (e) {}
+            }
+            const inspInp = document.getElementById('inspectorNameInput');
+            const inspVal = (inspInp ? inspInp.value : '').trim();
+            if (inspVal) {
+                memoryInspectorName = inspVal;
+                try { localStorage.setItem('gemini_rebar_inspector_name', inspVal); } catch (e) {}
+            }
+            updateApiStatusUI();
+            updateBrandingUI();
+            document.getElementById('settingsModal').style.display = 'none';
+            showToast('✓ ההגדרות ופרטי החברה נשמרו!', false);
+        }
+
+        function exportReportToPDF(mode) {
+            updateBrandingUI();
+            const todayStr = new Date().toLocaleDateString('he-IL', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            if (mode === 'field') {
+                const dEl = document.getElementById('reportFieldDate');
+                if (dEl) dEl.textContent = todayStr;
+                const note = document.getElementById('fieldElementNote').value.trim();
+                const metaEl = document.getElementById('reportFieldElementMeta');
+                if (metaEl) metaEl.innerHTML = note ? `<strong>אלמנט נבדק:</strong> ${note}` : '';
+                const fieldData = storedImages.fieldPreview || document.getElementById('fieldPreview')?.src;
+                const photoBox = document.getElementById('reportFieldPhotoContainer');
+                const photoImg = document.getElementById('reportFieldPhotoImg');
+                if (fieldData && photoBox && photoImg) {
+                    photoImg.src = fieldData;
+                    photoBox.classList.remove('hidden');
+                }
+            } else {
+                const dEl = document.getElementById('reportEstDate');
+                if (dEl) dEl.textContent = todayStr;
+            }
+            const inspector = getInspectorName();
+            const prevTitle = document.title;
+            document.title = (mode === 'field' ? 'דוח_בקרת_ביצוע_' : 'דוח_אומדן_ברזל_') + inspector.replace(/\s+/g, '_');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => { document.title = prevTitle; }, 1000);
+            }, 150);
+        }
+
+
+        let memoryApiKey = '';
+
+        function getApiKey() {
+            if (memoryApiKey) return memoryApiKey;
+            try {
+                const hashMatch = window.location.hash.match(/key=([^&]+)/);
+                if (hashMatch && hashMatch[1]) {
+                    memoryApiKey = decodeURIComponent(hashMatch[1]);
+                    return memoryApiKey;
+                }
+            } catch (e) {}
+            try {
+                return localStorage.getItem('gemini_rebar_api_key') || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function persistApiKey(val) {
+            memoryApiKey = val;
+            try {
+                window.location.hash = 'key=' + encodeURIComponent(val);
+            } catch (e) {}
+            try {
+                localStorage.setItem('gemini_rebar_api_key', val);
+            } catch (e) {
+                console.warn('localStorage blocked, using memory/hash fallback:', e);
+            }
+        }
+
+        function showToast(msg, isError) {
+            let toast = document.getElementById('appToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'appToast';
+                toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 20px;border-radius:14px;font-weight:700;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,0.25);transition:opacity 0.3s;max-width:90vw;text-align:center;';
+                document.body.appendChild(toast);
+            }
+            toast.style.backgroundColor = isError ? '#dc2626' : '#059669';
+            toast.style.color = '#ffffff';
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            toast.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => { toast.style.display = 'none'; }, 300);
+            }, 3500);
+        }
+
+        function updateApiStatusUI() {
+            const key = getApiKey();
+            const dot = document.getElementById('apiStatusDot');
+            const text = document.getElementById('apiStatusText');
+            const banner = document.getElementById('inlineApiBanner');
+            if (key && key.length >= 8) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                text.textContent = 'מפתח API מחובר';
+                if (banner) banner.style.display = 'none';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                text.textContent = 'הגדר מפתח API';
+                if (banner) banner.style.display = 'block';
+            }
+        }
+
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const input = document.getElementById('apiKeyInput');
+            if (modal.style.display === 'none' || modal.style.display === '') {
+                input.value = getApiKey();
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        function autoDetectApiKey(rawVal) {
+            const val = (rawVal || '').trim();
+            if (val.startsWith('AIza') && val.length >= 30) {
+                persistApiKey(val);
+                updateApiStatusUI();
+                showToast('✓ מפתח ה-API זוהה ונשמר אוטומטית!', false);
+            }
+        }
+
+        function saveInlineApiKey() {
+            const inp = document.getElementById('inlineApiKeyInput');
+            const val = (inp ? inp.value : '').trim();
+            if (!val) {
+                showToast('אנא הדבק קודם את מפתח ה-API בשדה הלבן.', true);
+                return;
+            }
+            persistApiKey(val);
+            updateApiStatusUI();
+            showToast('✓ מפתח ה-API נשמר וחובר בהצלחה!', false);
+        }
+
+        function saveApiKey() {
+            const inp = document.getElementById('apiKeyInput');
+            const val = (inp ? inp.value : '').trim();
+            if (!val) {
+                showToast('אנא הזן מפתח API תקין.', true);
+                return;
+            }
+            persistApiKey(val);
+            updateApiStatusUI();
+            document.getElementById('settingsModal').style.display = 'none';
+            showToast('✓ מפתח ה-API נשמר וחובר בהצלחה!', false);
+        }
+
+        function clearApiKey() {
+            memoryApiKey = '';
+            try { localStorage.removeItem('gemini_rebar_api_key'); } catch (e) {}
+            const modalInp = document.getElementById('apiKeyInput');
+            if (modalInp) modalInp.value = '';
+            const inlineInp = document.getElementById('inlineApiKeyInput');
+            if (inlineInp) inlineInp.value = '';
+            updateApiStatusUI();
+            showToast('המפתח נמחק.', false);
+        }
+
+        function switchTab(tab) {
+            const secField = document.getElementById('sectionField');
+            const secEst = document.getElementById('sectionEstimate');
+            const btnField = document.getElementById('tabBtnField');
+            const btnEst = document.getElementById('tabBtnEstimate');
+
+            if (tab === 'field') {
+                secField.classList.remove('hidden');
+                secEst.classList.add('hidden');
+                btnField.className = 'tab-active py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition';
+                btnEst.className = 'tab-inactive py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition';
+            } else {
+                secField.classList.add('hidden');
+                secEst.classList.remove('hidden');
+                btnEst.className = 'tab-active py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition';
+                btnField.className = 'tab-inactive py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition';
+            }
+        }
+
+        let storedImages = {
+            planPreview: null,
+            fieldPreview: null
+        };
+
+        function previewImage(input, imgId, placeholderId) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const placeholder = document.getElementById(placeholderId);
+            placeholder.classList.remove('hidden');
+            placeholder.textContent = 'מעבד ושומר קובץ...';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (file.type === 'application/pdf') {
+                    storedImages[imgId] = e.target.result;
+                    const img = document.getElementById(imgId);
+                    img.classList.add('hidden');
+                    placeholder.innerHTML = `<span class="text-emerald-600 font-bold">✓ קובץ PDF נטען: ${file.name}</span>`;
+                    return;
+                }
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    const MAX_DIM = 1600;
+                    let width = tempImg.width;
+                    let height = tempImg.height;
+                    if (width > MAX_DIM || height > MAX_DIM) {
+                        if (width > height) {
+                            height = Math.round((height * MAX_DIM) / width);
+                            width = MAX_DIM;
+                        } else {
+                            width = Math.round((width * MAX_DIM) / height);
+                            height = MAX_DIM;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(tempImg, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    storedImages[imgId] = compressedDataUrl;
+
+                    try {
+                        sessionStorage.setItem('rebar_' + imgId, compressedDataUrl);
+                    } catch (err) {
+                        console.warn('SessionStorage quota exceeded, keeping in memory:', err);
+                    }
+
+                    const img = document.getElementById(imgId);
+                    img.src = compressedDataUrl;
+                    img.classList.remove('hidden');
+                    placeholder.classList.remove('hidden');
+                    placeholder.innerHTML = '<span class="text-emerald-600 font-bold">✓ התמונה נשמרה ומוכנה לבדיקה</span>';
+                };
+                tempImg.onerror = function() {
+                    storedImages[imgId] = e.target.result;
+                    const img = document.getElementById(imgId);
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    placeholder.innerHTML = '<span class="text-emerald-600 font-bold">✓ הקובץ נטען</span>';
+                };
+                tempImg.src = e.target.result;
+            };
+            reader.onloadend = function() {
+                try { input.value = ''; } catch (e) {}
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            ['planPreview', 'fieldPreview'].forEach(id => {
+                const saved = sessionStorage.getItem('rebar_' + id);
+                if (saved) {
+                    storedImages[id] = saved;
+                    const img = document.getElementById(id);
+                    img.src = saved;
+                    img.classList.remove('hidden');
+                    const phId = id === 'planPreview' ? 'planPlaceholder' : 'fieldPlaceholder';
+                    const ph = document.getElementById(phId);
+                    ph.classList.remove('hidden');
+                    ph.innerHTML = '<span class="text-emerald-600 font-bold">✓ התמונה נשמרה ומוכנה לבדיקה</span>';
+                }
+            });
+        });
+
+        function handleEstimateFile(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('estimateFileLabel').textContent = `נבחר: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Full = e.target.result;
+                    estimateFileBase64 = base64Full.split(',')[1];
+                    estimateFileMime = file.type || 'image/jpeg';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showLoading(msg) {
+            document.getElementById('loadingText').textContent = msg;
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        async function callGeminiAPI(promptText, partsArray) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                toggleSettingsModal();
+                throw new Error('חסר מפתח API של Google AI Studio. אנא הזן מפתח בחלונית שנפתחה.');
+            }
+
+            const candidateModels = [
+                'gemini-3.5-flash-lite',
+                'gemini-3.5-flash',
+                'gemini-2.5-pro'
+            ];
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: promptText },
+                        ...partsArray
+                    ]
+                }],
+                generationConfig: {
+                    temperature: 0.1,
+                    responseMimeType: "application/json"
+                }
+            };
+
+            let lastError = null;
+            for (const modelName of candidateModels) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        const msg = errData.error?.message || `שגיאת שרת (${response.status})`;
+                        lastError = new Error(msg);
+                        if (response.status === 404 || response.status === 400 || msg.includes('no longer available') || msg.includes('not found')) {
+                            continue;
+                        }
+                        throw lastError;
+                    }
+
+                    const data = await response.json();
+                    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('לא התקבלה תשובה תקינה מהמודל.');
+                    return JSON.parse(rawText);
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+            throw lastError || new Error('כל המודלים נכשלו. בדוק את תקינות מפתח ה-API.');
+        }
+
+        async function runFieldComparison() {
+            const planImg = document.getElementById('planPreview');
+            const fieldImg = document.getElementById('fieldPreview');
+            const note = document.getElementById('fieldElementNote').value.trim();
+
+            const planData = storedImages.planPreview || (!planImg.classList.contains('hidden') ? planImg.src : null);
+            const fieldData = storedImages.fieldPreview || (!fieldImg.classList.contains('hidden') ? fieldImg.src : null);
+
+            if (!planData || !fieldData) {
+                alert('יש להעלות גם את חתך התוכנית וגם צילום מהשטח לפני ביצוע ההשוואה.');
+                return;
+            }
+
+            const planBase64 = planData.split(',')[1];
+            const planMime = planData.split(';')[0].split(':')[1] || 'image/jpeg';
+            const fieldBase64 = fieldData.split(',')[1];
+            const fieldMime = fieldData.split(';')[0].split(':')[1] || 'image/jpeg';
+
+            const prompt = `אתה מהנדס קונסטרוקציה ומפקח בנייה בכיר בישראל.
+קיבלת שתי תמונות:
+1. התמונה הראשונה היא חתך או פרט זיון מתוך תוכנית קונסטרוקציה.
+2. התמונה השנייה היא צילום מהשטח של ברזל הזיון שקשר הקבלן בתבנית לפני יציקה.
+הערת המשתמש לגבי האלמנט: "${note || 'לא צוינה'}".
+
+קרא תחילה את כל הכתוביות, המקרא והסימונים ההנדסיים בתמונה הראשונה (התוכנית/חתך) — כולל סימונים כגון 4Ø16, 2Ø14, 6Ø12, Ø8@15, Ø10@20, רשת #8@15 וכו'.
+השווה בקפידה בין הדרישה בתוכנית לבין הביצוע בצילום השטח (מוטות אורכיים עליונים ותחתונים, מוטות ביניים/מותניים, חישוקים ופסיעה/מרווחים ביניהם, שומרי מרחק/ספייסרים, חפיפות וכיפופים).
+חובה לכלול בכל שורה שדה נפרד "rebar_notation" בפורמט הנדסי תקני מדויק (לדוגמה: "4Ø16", "3Ø14", "Ø8@15", "רשת Ø10@15"). אם התוכנית מטושטשת או שאין בה סימון ברור עבור רכיב מסוים, כתוב "לא צוין בתוכנית".
+בנוסף, פרט בשדה "plan_spec" את סוג הברזל (מצולע B500C / חלק / רשת מרותכת) ואת העובי במ"מ, ובשדה "field_actual" ציין מה נראה בצילום השטח (למשל: "נראים 4 מוטות מצולעים — יש לאמת קוטר Ø16 בשטח עם קליבר").
+
+החזר תשובה בפורמט JSON בלבד במבנה הבא:
+{
+  "overall_status": "PASS" | "WARNING" | "FAIL",
+  "headline": "כותרת קצרה וברורה של תוצאת הבדיקה",
+  "summary": "סיכום הנדסי קצר של מצב הביצוע בשטח כולל פירוט סימוני הברזל (כגון 4Ø16) וסוג הפלדה",
+  "items": [
+    {
+      "component": "שם הרכיב (למשל: ברזל תחתון / ברזל עליון / חישוקים)",
+      "rebar_notation": "סימון הנדסי מדויק מהתוכנית בלבד בפורמט כמות+Ø+קוטר (לדוגמה: 4Ø16 או Ø8@15)",
+      "plan_spec": "פירוט מלא מהתוכנית: סוג ברזל, עובי במ"מ ותפקיד (למשל: פלדה מצולעת B500C קוטר 16 מ"מ)",
+      "field_actual": "מה זוהה בשטח כולל כמות מוטות, סוג ברזל והערכת קוטר",
+      "status": "תקין" | "ליקוי" | "דורש אימות"
+    }
+  ],
+  "engineer_notes": "המלצות מעשיות למפקח בשטח לפני אישור יציקה",
+  "whatsapp_message": "הודעת וואטסאפ מנוסחת היטב לקבלן השלד המפרטת את הממצאים והתיקונים הנדרשים לפני יציקה"
+}`;
+
+            try {
+                showLoading('משווה בין תוכנית הקונסטרוקציה לצילום השטח...');
+                const result = await callGeminiAPI(prompt, [
+                    { inlineData: { mimeType: planMime, data: planBase64 } },
+                    { inlineData: { mimeType: fieldMime, data: fieldBase64 } }
+                ]);
+                renderFieldResults(result);
+            } catch (err) {
+                alert('שגיאה בניתוח: ' + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderFieldResults(res) {
+            const container = document.getElementById('fieldResults');
+            const banner = document.getElementById('fieldVerdictBanner');
+            const tbody = document.getElementById('fieldComparisonTableBody');
+            const notesBox = document.getElementById('fieldNotesBox');
+
+            container.classList.remove('hidden');
+            lastWhatsappSummary = res.whatsapp_message || '';
+
+            if (res.overall_status === 'PASS') {
+                banner.className = 'p-4 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-950 flex items-start gap-3 shadow-sm';
+                banner.innerHTML = `<span class="text-2xl">✅</span><div><div class="font-extrabold text-base">${res.headline}</div><div class="text-xs mt-1">${res.summary}</div></div>`;
+            } else if (res.overall_status === 'FAIL') {
+                banner.className = 'p-4 rounded-2xl border border-red-300 bg-red-50 text-red-950 flex items-start gap-3 shadow-sm';
+                banner.innerHTML = `<span class="text-2xl">⛔</span><div><div class="font-extrabold text-base">${res.headline}</div><div class="text-xs mt-1">${res.summary}</div></div>`;
+            } else {
+                banner.className = 'p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 flex items-start gap-3 shadow-sm';
+                banner.innerHTML = `<span class="text-2xl">⚠️</span><div><div class="font-extrabold text-base">${res.headline}</div><div class="text-xs mt-1">${res.summary}</div></div>`;
+            }
+
+            tbody.innerHTML = '';
+            (res.items || []).forEach(item => {
+                let badgeClass = 'bg-slate-100 text-slate-700';
+                if (item.status === 'תקין') badgeClass = 'bg-emerald-100 text-emerald-800';
+                if (item.status === 'ליקוי') badgeClass = 'bg-red-100 text-red-800';
+                if (item.status === 'דורש אימות') badgeClass = 'bg-amber-100 text-amber-800';
+
+                const notationText = item.rebar_notation || '—';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2.5 font-bold text-slate-800">${item.component}</td>
+                    <td class="p-2.5 font-extrabold text-slate-900 dir-ltr text-right"><span class="bg-amber-100 border border-amber-300 px-2 py-0.5 rounded text-xs" dir="ltr">${notationText}</span></td>
+                    <td class="p-2.5 text-slate-600">${item.plan_spec}</td>
+                    <td class="p-2.5 text-slate-800">${item.field_actual}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${item.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            notesBox.innerHTML = `<strong>הערות הנדסיות למפקח:</strong> ${res.engineer_notes || ''}`;
+            updateBrandingUI();
+            const dEl = document.getElementById('reportFieldDate');
+            if (dEl) dEl.textContent = new Date().toLocaleDateString('he-IL');
+            const noteVal = document.getElementById('fieldElementNote').value.trim();
+            const metaEl = document.getElementById('reportFieldElementMeta');
+            if (metaEl) metaEl.innerHTML = noteVal ? `<strong>אלמנט נבדק:</strong> ${noteVal}` : '';
+            const fieldData = storedImages.fieldPreview || document.getElementById('fieldPreview')?.src;
+            const photoBox = document.getElementById('reportFieldPhotoContainer');
+            const photoImg = document.getElementById('reportFieldPhotoImg');
+            if (fieldData && photoBox && photoImg) {
+                photoImg.src = fieldData;
+                photoBox.classList.remove('hidden');
+            }
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyWhatsappReport() {
+            if (!lastWhatsappSummary) return;
+            navigator.clipboard.writeText(lastWhatsappSummary).then(() => {
+                alert('דו"ח הליקויים הועתק! כעת ניתן להדביק ולשלוח לקבלן בוואטסאפ.');
+            });
+        }
+
+        async function runQuantityEstimate() {
+            if (!estimateFileBase64) {
+                alert('אנא בחר קובץ תוכנית או טבלת ברזל לפני החישוב.');
+                return;
+            }
+
+            const prompt = `אתה כמאי בנייה ומהנדס קונסטרוקציה מומחה.
+נתח את התוכנית / טבלת הזיון המצורפת וחלץ ממנה את כל רכיבי הברזל המופיעים בה (מוטות ישרים, מוטות מכופפים, חישוקים, רשתות).
+עבור כל שורה/פריט, זהה:
+- שם האלמנט (למשל: קורה ק-1, עמוד ע-4, יסוד י-2)
+- צורת כיפוף / תפקיד (למשל: מוט תחתון ישר, מוט עליון, חישוק סגור, רשת עליונה)
+- סוג ברזל / פלדה (למשל: מצולע B500C, חלק B500A, רשת מרותכת)
+- עובי / קוטר במ"מ (מספר שלם בלבד, למשל 8, 10, 12, 14, 16, 20)
+- אורך יחידה במטרים (מספר עשרוני, למשל 4.5 או 1.2)
+- כמות יחידות (מספר שלם)
+
+אם מופיע חישוק בתדירות (למשל כל 15 ס"מ לאורך 3 מטר), חשב את כמות החישוקים (אורך חלקי פסיעה + 1) ואת היקף החישוק המשוער כאורך יחידה.
+
+החזר תשובה בפורמט JSON בלבד במבנה הבא:
+{
+  "rows": [
+    {
+      "element": "קורה ק-1",
+      "type": "מוטות תחתונים",
+      "steel_grade": "מצולע B500C",
+      "diameter": 16,
+      "length_m": 5.2,
+      "quantity": 4
+    }
+  ],
+  "notes": "הערות חשובות לגבי הנחות החישוב, אלמנטים שלא היו ברורים בתוכנית או המלצות לבדיקה."
+}`;
+
+            try {
+                showLoading('מחלץ נתוני זיון ומחשב משקלי ברזל...');
+                const result = await callGeminiAPI(prompt, [
+                    { inlineData: { mimeType: estimateFileMime, data: estimateFileBase64 } }
+                ]);
+                estimateRows = result.rows || [];
+                document.getElementById('estimateNotesBox').innerHTML = `<strong>הערות אומדן והנחות חישוב:</strong> ${result.notes || 'החישוב בוצע על בסיס הנתונים שחולצו מהקובץ.'}`;
+                renderEstimateTable();
+                updateBrandingUI();
+                const dEst = document.getElementById('reportEstDate');
+                if (dEst) dEst.textContent = new Date().toLocaleDateString('he-IL');
+                document.getElementById('estimateResults').classList.remove('hidden');
+                document.getElementById('estimateResults').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                alert('שגיאה בחישוב האומדן: ' + err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function getUnitWeight(diameter) {
+            const d = parseInt(diameter, 10);
+            if (REBAR_WEIGHTS[d]) return REBAR_WEIGHTS[d];
+            return d > 0 ? Number(((d * d) / 162.2).toFixed(3)) : 0;
+        }
+
+        function renderEstimateTable() {
+            const tbody = document.getElementById('estimateTableBody');
+            tbody.innerHTML = '';
+
+            estimateRows.forEach((row, index) => {
+                const unitW = getUnitWeight(row.diameter);
+                const totalRowW = (row.length_m || 0) * (row.quantity || 0) * unitW;
+                const notationBadge = `${row.quantity || 0}Ø${row.diameter || 12}`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="p-2"><input type="text" value="${row.element || ''}" onchange="updateRow(${index}, 'element', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded text-xs"></td>
+                    <td class="p-2 text-center"><span class="bg-amber-100 border border-amber-300 px-2 py-0.5 rounded text-xs font-extrabold text-slate-900" dir="ltr">${notationBadge}</span></td>
+                    <td class="p-2"><input type="text" value="${row.type || ''}" onchange="updateRow(${index}, 'type', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded text-xs"></td>
+                    <td class="p-2"><input type="text" value="${row.steel_grade || 'מצולע B500C'}" onchange="updateRow(${index}, 'steel_grade', this.value)" class="w-28 px-2 py-1 border border-slate-200 rounded text-xs"></td>
+                    <td class="p-2"><input type="number" value="${row.diameter || 12}" onchange="updateRow(${index}, 'diameter', parseFloat(this.value))" class="w-16 px-2 py-1 border border-slate-200 rounded text-xs font-bold text-center"></td>
+                    <td class="p-2"><input type="number" step="0.05" value="${row.length_m || 0}" onchange="updateRow(${index}, 'length_m', parseFloat(this.value))" class="w-20 px-2 py-1 border border-slate-200 rounded text-xs text-center"></td>
+                    <td class="p-2"><input type="number" value="${row.quantity || 0}" onchange="updateRow(${index}, 'quantity', parseInt(this.value, 10))" class="w-20 px-2 py-1 border border-slate-200 rounded text-xs font-bold text-center"></td>
+                    <td class="p-2 text-xs text-slate-500 text-center">${unitW.toFixed(3)}</td>
+                    <td class="p-2 text-xs font-extrabold text-slate-900">${totalRowW.toFixed(1)} ק"ג</td>
+                    <td class="p-2 text-center"><button onclick="deleteRow(${index})" class="text-red-500 hover:text-red-700 font-bold text-sm">&times;</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            recalculateEstimateTotals();
+        }
+
+        function updateRow(idx, field, val) {
+            estimateRows[idx][field] = val;
+            renderEstimateTable();
+        }
+
+        function deleteRow(idx) {
+            estimateRows.splice(idx, 1);
+            renderEstimateTable();
+        }
+
+        function addEmptyRebarRow() {
+            estimateRows.push({
+                element: 'אלמנט חדש',
+                type: 'מוטות זיון',
+                steel_grade: 'מצולע B500C',
+                diameter: 12,
+                length_m: 6.0,
+                quantity: 10
+            });
+            renderEstimateTable();
+        }
+
+        function recalculateEstimateTotals() {
+            let netWeightKg = 0;
+            let totalUnits = 0;
+
+            estimateRows.forEach(row => {
+                const unitW = getUnitWeight(row.diameter);
+                netWeightKg += (row.length_m || 0) * (row.quantity || 0) * unitW;
+                totalUnits += (row.quantity || 0);
+            });
+
+            const wastePct = parseFloat(document.getElementById('wastePercent').value) || 0;
+            const pricePerTon = parseFloat(document.getElementById('steelPricePerTon').value) || 0;
+
+            const totalWithWasteKg = netWeightKg * (1 + wastePct / 100);
+            const totalTons = totalWithWasteKg / 1000;
+            const totalCost = totalTons * pricePerTon;
+
+            document.getElementById('kpiNetWeight').textContent = `${Math.round(netWeightKg).toLocaleString()} ק"ג`;
+            document.getElementById('kpiTotalTons').textContent = `${totalTons.toFixed(2)} טון`;
+            document.getElementById('kpiTotalUnits').textContent = `${totalUnits.toLocaleString()} יח'`;
+            document.getElementById('kpiTotalCost').textContent = `${Math.round(totalCost).toLocaleString()} ₪`;
+        }
+
+        function exportEstimateCSV() {
+            if (!estimateRows.length) return;
+            const headers = ["אלמנט", "צורת כיפוף / תפקיד", "סוג ברזל / פלדה", "עובי / קוטר (מ\"מ)", "אורך יחידה (מ')", "כמות", "משקל סגולי (ק\"ג/מ')", "משקל כולל (ק\"ג)"];
+            const csvLines = [headers.join(',')];
+
+            estimateRows.forEach(r => {
+                const unitW = getUnitWeight(r.diameter);
+                const totalW = ((r.length_m || 0) * (r.quantity || 0) * unitW).toFixed(2);
+                const line = [
+                    `"${(r.element || '').replace(/"/g, '""')}"`,
+                    `"${(r.type || '').replace(/"/g, '""')}"`,
+                    `"${(r.steel_grade || 'מצולע B500C').replace(/"/g, '""')}"`,
+                    r.diameter || 0,
+                    r.length_m || 0,
+                    r.quantity || 0,
+                    unitW.toFixed(3),
+                    totalW
+                ];
+                csvLines.push(line.join(','));
+            });
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `אומדן_ברזל_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
